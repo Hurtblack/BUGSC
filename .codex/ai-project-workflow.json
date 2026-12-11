@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "production_roots": [
+    "app/src/main",
+    "app/src/oss",
+    "app/src/full",
+    "shared/src/commonMain",
+    "composeApp/src/commonMain",
+    "composeApp/src/iosMain",
+    "iosApp/SCMobiGlas",
+    "app/build.gradle.kts",
+    "shared/build.gradle.kts",
+    "composeApp/build.gradle.kts",
+    "build.gradle.kts",
+    "settings.gradle.kts",
+    "gradle/libs.versions.toml",
+    "gradle.properties",
+    "sharedUi/src/commonMain",
+    "composeApp/src/iosPublic"
+  ],
+  "requirements_roots": [
+    "docs/requirements"
+  ],
+  "ignore_roots": [
+    ".agents",
+    ".codex",
+    ".git",
+    "doc",
+    "docs",
+    "test",
+    "tests"
+  ]
+}

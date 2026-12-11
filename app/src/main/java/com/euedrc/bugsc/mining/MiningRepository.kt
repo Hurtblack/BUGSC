@@ -14,7 +14,7 @@ import java.net.URL
  * 采矿数据仓库 —— 一次性从 assets / filesDir 缓存加载 5 个 JSON, 内建多套索引,
  * 提供面向 UI 的查询 API。
  *
- * 数据来源: sm.scmdb.net (英文主体) + flowcld SCM (中文翻译) + 手工地名表,
+ * 数据来源: sm.scmdb.net (英文主体) + SCM 中文翻译 + 手工地名表,
  * 由 tools/export_mining 系列脚本生成。
  *
  * 读取优先级 (仿 BlueprintDataRepository):
@@ -56,72 +56,28 @@ class MiningRepository private constructor(private val context: Context) {
     val modules: List<MiningModule>
     val gadgets: List<MiningGadget>
 
-    /** 矿物 GUID -> 包含它的组合列表。 */
-    private val elementToComps: Map<String, List<MiningComposition>>
-    /** 组合 GUID -> 引用它的 (location, group, deposit) 列表。 */
-    private val compToLocs: Map<String, List<Triple<MiningLocation, MiningGroup, MiningDeposit>>>
-    /** 矿物 GUID -> 全部出现行 (扁平), 提前算好。 */
-    private val elementOccurrences: Map<String, List<ElementOccurrence>>
+    private val catalog: MiningCatalog
 
     val gameVersion: String?
     val build: String?
 
     init {
-        val translations = bestJson(Dataset.ELEMENT_TRANSLATIONS)
-            .optJSONObject("translations") ?: JSONObject()
-        val locTr = bestJson(Dataset.LOCATION_TRANSLATIONS)
-        val sysMap  = locTr.optJSONObject("systems")   ?: JSONObject()
-        val locMap  = locTr.optJSONObject("locations") ?: JSONObject()
-        val typeMap = locTr.optJSONObject("types")     ?: JSONObject()
-
-        val manifest = bestJson(Dataset.MANIFEST)
-        gameVersion = manifest.optString("gameVersion").takeIf { it.isNotBlank() }
-        build = manifest.optString("build").takeIf { it.isNotBlank() }
-
-        val data = bestJson(Dataset.MINING_DATA)
-        elements = parseElements(data.getJSONObject("mineableElements"), translations)
-        compositions = parseCompositions(data.getJSONObject("compositions"))
-        locations = parseLocations(data.getJSONArray("locations"), sysMap, locMap, typeMap)
+        catalog = MiningCatalog.parse(
+            bestJson(Dataset.MINING_DATA).toString(),
+            bestJson(Dataset.ELEMENT_TRANSLATIONS).toString(),
+            bestJson(Dataset.LOCATION_TRANSLATIONS).toString(),
+            bestJson(Dataset.MANIFEST).toString(),
+        )
+        gameVersion = catalog.gameVersion
+        build = catalog.build
+        elements = catalog.elements
+        compositions = catalog.compositions
+        locations = catalog.locations
 
         val eq = bestJson(Dataset.MINING_EQUIPMENT)
         lasers = parseLasers(eq.optJSONArray("lasers") ?: JSONArray())
         modules = parseModules(eq.optJSONArray("modules") ?: JSONArray())
         gadgets = parseGadgets(eq.optJSONArray("gadgets") ?: JSONArray())
-
-        // 索引
-        val e2c = HashMap<String, MutableList<MiningComposition>>()
-        for (c in compositions.values) {
-            for (p in c.parts) e2c.getOrPut(p.elementGuid) { mutableListOf() }.add(c)
-        }
-        elementToComps = e2c
-
-        val c2l = HashMap<String, MutableList<Triple<MiningLocation, MiningGroup, MiningDeposit>>>()
-        for (loc in locations) {
-            for (g in loc.groups) {
-                for (dep in g.deposits) {
-                    val cg = dep.compositionGuid ?: continue
-                    c2l.getOrPut(cg) { mutableListOf() }.add(Triple(loc, g, dep))
-                }
-            }
-        }
-        compToLocs = c2l
-
-        // 预算 occurrences
-        val occ = HashMap<String, MutableList<ElementOccurrence>>()
-        for ((eid, elem) in elements) {
-            val list = occ.getOrPut(eid) { mutableListOf() }
-            for (c in elementToComps[eid].orEmpty()) {
-                val part = c.parts.first { it.elementGuid == eid }
-                for ((loc, grp, dep) in compToLocs[c.guid].orEmpty()) {
-                    list += ElementOccurrence(
-                        element = elem, composition = c, part = part,
-                        location = loc, groupName = grp.groupName,
-                        probabilityInGroup = dep.probabilityInGroup,
-                    )
-                }
-            }
-        }
-        elementOccurrences = occ
 
         Log.i(TAG, "loaded: ${elements.size} elements, ${compositions.size} compositions, " +
                 "${locations.size} locations, ${lasers.size} lasers (SC $gameVersion-$build)")
@@ -129,163 +85,18 @@ class MiningRepository private constructor(private val context: Context) {
 
     // ──────────── 查询 API ────────────
 
-    fun getElement(guid: String): MiningElement? = elements[guid]
-
-    /** 精确按英文名取 (大小写敏感)。 */
-    fun getElementByName(name: String): MiningElement? =
-        elements.values.firstOrNull { it.nameEn == name }
-
-    /** 按英中文模糊搜索 (大小写无关, 子串)。 */
-    fun searchElements(keyword: String): List<MiningElement> {
-        if (keyword.isBlank()) return elements.values.sortedBy { it.displayName }
-        val q = keyword.lowercase()
-        return elements.values.filter {
-            it.nameEn.lowercase().contains(q) || (it.nameCn?.contains(keyword) == true)
-        }.sortedBy { it.displayName }
-    }
-
-    fun elementsByRarity(rarity: String?): List<MiningElement> =
-        elements.values.filter { it.rarity == rarity }.sortedBy { it.displayName }
-
-    /** "这种矿物会在哪些地点出现, 概率与含量如何"。结果按综合概率降序。 */
-    fun findElementOccurrences(elementGuid: String): List<ElementOccurrence> =
-        elementOccurrences[elementGuid].orEmpty().sortedByDescending { it.overallProbability }
-
-    /** 同上, 按英文名。 */
-    fun findElementOccurrencesByName(name: String): List<ElementOccurrence> =
-        getElementByName(name)?.let { findElementOccurrences(it.guid) } ?: emptyList()
-
-    /** "这个地点能挖到哪些矿石组合, 各 composition 的占比+包含 element 列表"。 */
-    fun getLocationYields(locationName: String): List<LocationYield> {
-        val loc = locations.firstOrNull { it.locationName == locationName } ?: return emptyList()
-        val out = mutableListOf<LocationYield>()
-        for (g in loc.groups) {
-            for (dep in g.deposits) {
-                val cg = dep.compositionGuid ?: continue
-                val comp = compositions[cg] ?: continue
-                val elemPairs = comp.parts.mapNotNull { p ->
-                    elements[p.elementGuid]?.let { it to p }
-                }
-                out += LocationYield(
-                    location = loc, groupName = g.groupName,
-                    composition = comp, probabilityInGroup = dep.probabilityInGroup,
-                    elements = elemPairs,
-                )
-            }
-        }
-        return out.sortedByDescending { it.probabilityInGroup }
-    }
-
-    fun locationsInSystem(system: String): List<MiningLocation> =
-        locations.filter { it.system.equals(system, ignoreCase = true) }
-            .sortedBy { it.locationName }
-
-    fun allSystems(): List<String> = locations.map { it.system }.toSortedSet().toList()
-
-    // ──────────── 解析私有 ────────────
-
-    private fun parseElements(obj: JSONObject, tr: JSONObject): Map<String, MiningElement> {
-        val out = LinkedHashMap<String, MiningElement>(obj.length())
-        for (guid in obj.keys()) {
-            val e = obj.getJSONObject(guid)
-            val nameEn = e.getString("name")
-            out[guid] = MiningElement(
-                guid = guid,
-                nameEn = nameEn,
-                nameCn = tr.optString(nameEn).takeIf { it.isNotBlank() },
-                rarity = e.optString("rarity").takeIf { it.isNotBlank() },
-                density = e.optDouble("density", 0.0),
-                instability = e.optDouble("instability", 0.0),
-                resistance = e.optDouble("resistance", 0.0),
-                optimalWindowMidpoint = e.optDouble("optimalWindowMidpoint", 0.0),
-                optimalWindowRandomness = e.optDouble("optimalWindowRandomness", 0.0),
-                optimalWindowThinness = e.optDouble("optimalWindowThinness", 0.0),
-                explosionMultiplier = e.optDouble("explosionMultiplier", 0.0),
-                clusterFactor = e.optDouble("clusterFactor", 0.0),
-                scanSignature = e.optIntOrNull("scanSignature"),
-                fpsScanSignature = e.optIntOrNull("fpsScanSignature"),
-                groundScanSignature = e.optIntOrNull("groundScanSignature"),
-            )
-        }
-        return out
-    }
-
-    private fun parseCompositions(obj: JSONObject): Map<String, MiningComposition> {
-        val out = LinkedHashMap<String, MiningComposition>(obj.length())
-        for (guid in obj.keys()) {
-            val c = obj.getJSONObject(guid)
-            val partsArr = c.getJSONArray("parts")
-            val parts = ArrayList<CompositionPart>(partsArr.length())
-            for (i in 0 until partsArr.length()) {
-                val p = partsArr.getJSONObject(i)
-                parts += CompositionPart(
-                    elementGuid = p.getString("elementGuid"),
-                    elementName = p.optString("elementName"),
-                    probability = p.optDouble("probability", 1.0),
-                    minPercent = p.optDouble("minPercent", 0.0),
-                    maxPercent = p.optDouble("maxPercent", 0.0),
-                )
-            }
-            out[guid] = MiningComposition(
-                guid = guid,
-                name = c.optString("name"),
-                minimumDistinctElements = c.optInt("minimumDistinctElements", 1),
-                parts = parts,
-            )
-        }
-        return out
-    }
-
-    private fun parseLocations(
-        arr: JSONArray, sysMap: JSONObject, locMap: JSONObject, typeMap: JSONObject,
-    ): List<MiningLocation> {
-        val out = ArrayList<MiningLocation>(arr.length())
-        for (i in 0 until arr.length()) {
-            val l = arr.getJSONObject(i)
-            val groupsArr = l.optJSONArray("groups") ?: JSONArray()
-            val groups = ArrayList<MiningGroup>(groupsArr.length())
-            for (gi in 0 until groupsArr.length()) {
-                val g = groupsArr.getJSONObject(gi)
-                val deps = g.optJSONArray("deposits") ?: JSONArray()
-                // 先把 deposit 解出, 再算组内归一化概率
-                val tmp = ArrayList<Triple<String?, String?, Double>>(deps.length())
-                for (di in 0 until deps.length()) {
-                    val d = deps.getJSONObject(di)
-                    tmp += Triple(
-                        d.optStringOrNull("compositionGuid"),
-                        d.optStringOrNull("presetName"),
-                        d.optDouble("relativeProbability", 0.0),
-                    )
-                }
-                val total = tmp.sumOf { it.third }.takeIf { it > 0.0 } ?: 1.0
-                val deposits = tmp.map { (cg, pn, rp) ->
-                    MiningDeposit(
-                        compositionGuid = cg, presetName = pn,
-                        relativeProbability = rp,
-                        probabilityInGroup = rp / total,
-                    )
-                }
-                groups += MiningGroup(
-                    groupName = g.optString("groupName"),
-                    groupProbability = g.optDouble("groupProbability", 1.0),
-                    deposits = deposits,
-                )
-            }
-            val nameEn = l.optString("locationName")
-            val sysEn  = l.optString("system")
-            val typeEn = l.optString("locationType")
-            out += MiningLocation(
-                locationName = nameEn,
-                locationNameCn = locMap.optString(nameEn).takeIf { it.isNotBlank() },
-                system = sysEn,
-                systemCn = sysMap.optString(sysEn).takeIf { it.isNotBlank() },
-                locationType = typeEn,
-                locationTypeCn = typeMap.optString(typeEn).takeIf { it.isNotBlank() },
-                groups = groups,
-            )
-        }
-        return out
-    }
+    val minerals: List<MiningElement> get() = catalog.minerals
+    fun searchMinerals(query: String, rarity: String) = catalog.search(query, rarity)
+    fun mergedOccurrences(guid: String) = catalog.occurrences(guid)
+    fun getElement(guid: String) = catalog.getElement(guid)
+    fun getElementByName(name: String) = catalog.getElementByName(name)
+    fun searchElements(keyword: String) = catalog.searchElements(keyword)
+    fun elementsByRarity(rarity: String?) = catalog.elementsByRarity(rarity)
+    fun findElementOccurrences(elementGuid: String) = catalog.findElementOccurrences(elementGuid)
+    fun findElementOccurrencesByName(name: String) = catalog.findElementOccurrencesByName(name)
+    fun getLocationYields(locationName: String) = catalog.getLocationYields(locationName)
+    fun locationsInSystem(system: String) = catalog.locationsInSystem(system)
+    fun allSystems() = catalog.allSystems()
 
     private fun parseLasers(arr: JSONArray): List<MiningLaser> = List(arr.length()) { i ->
         val o = arr.getJSONObject(i)

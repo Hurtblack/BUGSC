@@ -1,10 +1,10 @@
 # SCMobiGlas
 
-中文星际公民工具 App
+中文星际公民工具 App，支持 Android 和 iOS。
 
-QQ群：330941212
+反馈群 QQ：588620092
 
-当前测试版本：**1.1.0**（versionCode 6）
+当前发布版本：**1.1.3**（versionCode 9）
 
 ---
 
@@ -21,11 +21,11 @@ QQ群：330941212
     <td align="center"><img src="screenshots/screenshot_market.jpg" width="200"/><br/>SCM 市场</td>
     <td align="center"><img src="screenshots/screenshot_market_detail.jpg" width="200"/><br/>订单详情</td>
     <td align="center"><img src="screenshots/screenshot_news.jpg" width="200"/><br/>资讯</td>
-    <td align="center"><img src="screenshots/screenshot_hangar.jpg" width="200"/><br/>灯状态计时辅助</td>
+    <td align="center"><img src="screenshots/screenshot_hangar.jpg" width="200"/><br/>行政机库倒计时</td>
   </tr>
 </table>
 
-> **当前数据对应游戏版本：Alpha 4.8.2**
+> **内置飞船目录和蓝图配方已更新至 Alpha 4.10.3 LIVE（13165946）。** 内置任务库收录 SCM「任务全集」的 1,870 条任务（2026-12-07）。RSI 船价沿用上次快照。
 
 ---
 
@@ -36,15 +36,15 @@ QQ群：330941212
 | Tab | 模块 | 状态 | 说明 |
 |---|---|---|---|
 | **工具** | BUG 分享/解决 | ONLINE | PC 常见问题与解决方案，支持硬件标签筛选 |
-| **工具** | 灯状态计时辅助 | ONLINE | 机库灯状态确认、倒计时、多端校准（接 exec.xyxyll.com），支持按下次开门时间提前 N 分钟一键添加系统闹钟 |
+| **工具** | 行政机库倒计时 | ONLINE | 机库灯状态确认、倒计时、多端校准（接 exec.xyxyll.com），支持按下次开门时间提前 N 分钟一键添加系统闹钟 |
 | **工具** | 每日 WB | ONLINE | 官网 Warbond 限时折扣船列表，同步最新 WB 价 / 原价；卡片直达 Ship Upgrades，详情入口可查看商品页 |
 | **工具** | MobiGuide(AI助手) | BETA | OpenAI-Compatible Tool Calling Agent Loop，默认 DeepSeek，可切换 Kimi / 小米 MiMo / 自定义 API |
 | **资讯** | 资讯 | ONLINE | citizenwiki 新闻接口直连，资讯列表 + 关键词搜索，点击跳转原文 |
-| **查询** | SCM 市场 | MARKET | flowcld SCM 出售/求购订单浏览与商品搜索；详情含 aUEC 价格、品质、卖家在线状态、交易日/时段/地点（维基链接）、捆绑商品明细 |
+| **查询** | SCM 市场 | MARKET | SCM 出售/求购订单浏览与商品搜索；详情含 aUEC 价格、品质、卖家在线状态、交易日/时段/地点（维基链接）、捆绑商品明细 |
 | **查询** | 蓝图图鉴 | LOCAL | 配方查询、品质计算器、任务获取路径 |
-| **查询** | 任务搜索 | 4.8.2 | 按任务名/类型/奖励物品关键词搜索全部蓝图任务 |
+| **查询** | 任务搜索 | LOCAL | 按任务名、类型或奖励物品关键词搜索。蓝图奖励关联已更新至 4.10.3 |
 | **查询** | 飞船查找 | BETA | 飞船槽位配装 + 电力面板计算；支持中文名/英文名/ship id 直接搜索 |
-| **查询** | 维克洛兑换 | 4.8.0 | 巴努交易清单、兑换材料反查、声望需求 |
+| **查询** | 维克洛兑换 | 4.9.0 | 巴努交易清单、兑换材料反查、声望需求 |
 | **查询** | 矿物查询 | 4.7.0 | 矿石分布、出现概率、稀有度、含量范围 |
 | **个人信息** | RSI 机库库存 | ONLINE | RSI 账号登录后拉取飞船/装备库存，自动识别 CCU、WB、整船/包、皮肤和价格信息 |
 | **个人信息** | 角色修复 | RSI | 跳转 RSI 账号重置页执行 CHARACTER REPAIR |
@@ -101,7 +101,6 @@ app/src/main/
 │   │   ├── WbRepository.kt           # 本地缓存 + 远程同步
 │   │   └── WbRemoteClient.kt         # 手机端匿名抓取 RSI 官网 WB 数据
 │   ├── market/
-│   │   ├── ScmMarketClient.kt        # flowcld SCM 市场 API 客户端
 │   │   ├── MarketOrder.kt            # 订单/商品数据模型
 │   │   ├── MarketFragment.kt         # 市场列表页（出售/求购/搜索）
 │   │   └── MarketDetailFragment.kt   # 订单详情页
@@ -118,6 +117,12 @@ app/src/main/
     ├── wb/                      # 每日 WB 兜底快照
     └── shipfit/                 # 飞船配装静态数据
 ```
+
+---
+
+## Data Sources
+
+The open-source build uses local assets and disabled/mock online data sources. Private or third-party online integrations are intentionally kept behind interfaces and are not distributed with this repository. See [Data Source Boundary](docs/data-source-boundary.md).
 
 ---
 
@@ -252,16 +257,16 @@ MobiGuide 可以根据自然语言判断是否需要查询市场或创建订单�
 |---|---|---|
 | `gen_sccraft_blueprints.py` | `sccraft_blueprints.json` | sc-craft.tools（配方品质曲线 + 任务列表） |
 | `gen_item_base_stats.py` | `item_base_stats.json` | star-citizen.wiki（物品基准属性值） |
-| `gen_blueprint_missions.py` | `scm_blueprint_missions.json` | flowcld SCM（奖励任务详情） |
-| `gen_mission_translations.py` | `mission_translations.json` | flowcld SCM（任务名 EN→中） |
-| `export_scm_data.py` | `scm_translations.json` 等 | flowcld SCM（翻译表 + 配方线索） |
+| `gen_blueprint_missions.py` | `scm_blueprint_missions.json` | SCM（奖励任务详情） |
+| `gen_mission_translations.py` | `mission_translations.json` | SCM（任务名 EN→中） |
+| `export_scm_data.py` | `scm_translations.json` 等 | SCM（翻译表 + 配方线索） |
 | 手工维护 | `scm_blueprint_hints.json` | 备注/提示 |
 
 > 发布时把脚本的 `--version` 递增（整数），App 据此判断是否下载新数据。
 
 ### 矿物
 
-数据来自 Star Miner (sm.scmdb.net) + flowcld SCM 翻译。文件名带 SC 版本号会变，脚本会自动解析最新文件名。**有依赖顺序：先跑 `export_mining_data.py`**（另两个脚本要读它产出的 `mining_data.json`）：
+数据来自 Star Miner (sm.scmdb.net) + SCM 翻译。文件名带 SC 版本号会变，脚本会自动解析最新文件名。**有依赖顺序：先跑 `export_mining_data.py`**（另两个脚本要读它产出的 `mining_data.json`）：
 
 | 脚本 | 产出（`assets/mining/`） | 说明 |
 |---|---|---|
@@ -313,12 +318,14 @@ WB 列表中的主点击入口固定为 RSI `Ship Upgrades` 页面，符合 WBCC
 ## 构建
 
 ```bash
-./gradlew assembleDebug
-# 输出：app/build/outputs/apk/debug/SCMobiGlas-debug-v{versionName}.apk
+./gradlew :app:assembleOssDebug
+# 输出：app/build/outputs/apk/oss/debug/SCMobiGlas-debug-v{versionName}.apk
 
-./gradlew assembleRelease
-# 输出：app/build/outputs/apk/release/SCMobiGlas-release-v{versionName}.apk
+./gradlew :app:assembleOssRelease
+# 输出：app/build/outputs/apk/oss/release/SCMobiGlas-release-v{versionName}.apk
 ```
+
+iOS 使用 Xcode 打开 `iosApp/SCMobiGlas.xcodeproj`，选择 `SCMobiGlas` scheme 和 iPhone 模拟器运行。环境要求与 Full 版说明见 [iOS 构建指南](iosApp/README.md)。
 
 ## 发布规则
 

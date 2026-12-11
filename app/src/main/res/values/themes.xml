@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Star Citizen HUD theme -->
-    <style name="Base.Theme.Bug公民" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Base.Theme.Bug公民" parent="Theme.Hud.Surfaces">
         <item name="colorPrimary">@color/sc_accent</item>
         <item name="colorOnPrimary">@color/sc_ink</item>
         <item name="colorSecondary">@color/sc_accent_dim</item>

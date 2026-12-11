@@ -8,22 +8,25 @@ class NewsRepository(
 ) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun loadCachedFirstPage(): NewsCacheCodec.CachedPage? {
+    fun loadCachedFirstPage(): NewsFirstPageCache? {
         val raw = prefs.getString(KEY_FIRST_PAGE_CACHE, null) ?: return null
         return NewsCacheCodec.decode(raw)
     }
 
-    fun fetchRemoteFirstPage(): List<NewsClient.NewsItem> {
-        return client.fetchNewsPage(pageNumber = 1)
-    }
+    fun fetchPage(pageNumber: Int, searchText: String = ""): List<NewsItem> =
+        client.fetchNewsPage(pageNumber = pageNumber, searchText = searchText)
 
-    fun fetchRemoteFirstPage(searchText: String): List<NewsClient.NewsItem> {
-        return client.fetchNewsPage(pageNumber = 1, searchText = searchText)
-    }
+    fun fetchPageInfo(searchText: String = ""): NewsClient.PageInfo =
+        client.fetchPageInfo(searchText = searchText)
 
-    fun saveFirstPage(items: List<NewsClient.NewsItem>, cachedAt: Long = System.currentTimeMillis()): Unit {
+    fun fetchRemoteFirstPage(): List<NewsItem> = fetchPage(pageNumber = 1)
+
+    fun fetchRemoteFirstPage(searchText: String): List<NewsItem> =
+        fetchPage(pageNumber = 1, searchText = searchText)
+
+    fun saveFirstPage(encoded: String) {
         prefs.edit()
-            .putString(KEY_FIRST_PAGE_CACHE, NewsCacheCodec.encode(items, cachedAt))
+            .putString(KEY_FIRST_PAGE_CACHE, encoded)
             .apply()
     }
 

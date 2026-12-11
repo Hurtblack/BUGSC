@@ -25,19 +25,22 @@
     python3 tools/gen_ship_hardpoints.py --no-cache    # 忽略本地缓存重新拉取
 """
 import argparse
+import concurrent.futures as futures
 import json
 import os
 import ssl
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
-API = "https://api.star-citizen.wiki/api/v2"
+API = "https://api.star-citizen.wiki/api"
 HEADERS = {"User-Agent": "BugApp-HardpointSync/1.0"}
 TIMEOUT = 40
 RETRY = 3
 SLEEP = 0.2  # 逐船限速
+INDEX_PAGE_SIZE = 50  # 避免 SC Wiki 大分页响应被中途截断
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ERKUL = os.path.join(ROOT, "app/src/main/assets/shipfit/erkul_ship_slots_live.json")
@@ -59,6 +62,11 @@ def _http(url):
             req = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(req, timeout=TIMEOUT, context=_SSL) as r:
                 return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                raise
+            last = e
+            time.sleep(0.8 * (i + 1))
         except Exception as e:  # noqa: BLE001
             last = e
             time.sleep(0.8 * (i + 1))
@@ -96,7 +104,7 @@ def build_index(use_cache):
     idx = {}
     page = 1
     while True:
-        d = _http(f"{API}/vehicles?page[size]=100&page[number]={page}")
+        d = _http(f"{API}/vehicles?page[size]={INDEX_PAGE_SIZE}&page[number]={page}")
         for v in d.get("data", []):
             cn = (v.get("class_name") or "").lower()
             if cn:
@@ -115,17 +123,30 @@ def fetch_hardpoints(slug, name, use_cache):
     if use_cache and os.path.exists(cache):
         return json.load(open(cache, encoding="utf-8"))
     # 优先用 slug 查，失败回退 name
+    had_response = False
+    last_error = None
     for key in (slug, name):
         try:
-            d = _http(f"{API}/vehicles/{urllib.parse.quote(key)}?include=hardpoints")
-            hp = d.get("data", {}).get("hardpoints")
+            d = _http(f"{API}/vehicles/{urllib.parse.quote(key)}?include=ports,components")
+            had_response = True
+            vehicle = d.get("data", {})
+            hp = vehicle.get("hardpoints")
+            if hp is None:
+                hp = vehicle.get("ports")
             if hp is not None:
                 os.makedirs(CACHE_DIR, exist_ok=True)
                 json.dump(hp, open(cache, "w", encoding="utf-8"), ensure_ascii=False)
                 time.sleep(SLEEP)
                 return hp
-        except Exception:  # noqa: BLE001
+        except urllib.error.HTTPError as error:
+            if error.code != 404:
+                last_error = error
             continue
+        except Exception as error:  # noqa: BLE001
+            last_error = error
+            continue
+    if not had_response and last_error is not None:
+        raise last_error
     return None
 
 
@@ -136,8 +157,12 @@ def collect_weapons(hardpoints):
     def walk(h):
         t = h.get("type")
         if t in out:
-            out[t].append({"min": h.get("min_size"), "max": h.get("max_size")})
-        for c in h.get("children") or []:
+            sizes = h.get("sizes") or {}
+            out[t].append({
+                "min": h.get("min_size", sizes.get("min")),
+                "max": h.get("max_size", sizes.get("max")),
+            })
+        for c in h.get("children") or h.get("ports") or []:
             walk(c)
 
     for h in hardpoints or []:
@@ -158,23 +183,50 @@ def summarize(weapons):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--refresh-details", action="store_true",
+                    help="复用飞船索引缓存，但重新拉取每艘船的硬点")
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--workers", type=int, default=6)
     args = ap.parse_args()
-    use_cache = not args.no_cache
+    use_index_cache = not args.no_cache
+    use_detail_cache = not (args.no_cache or args.refresh_details)
 
     ships = load_erkul_ships()
     print(f"erkul 飞船数: {len(ships)}")
     print("建立 class_name -> slug 索引 ...")
-    idx = build_index(use_cache)
+    idx = build_index(use_index_cache)
     print(f"  SC Wiki 收录 {len(idx)} 艘")
+
+    previous = {}
+    if os.path.exists(args.out):
+        with open(args.out, encoding="utf-8") as previous_file:
+            previous = json.load(previous_file)
+
+    hardpoints_by_ship = [None] * len(ships)
+
+    def fetch_ship(index):
+        local_name, name = ships[index]
+        slug = idx.get(local_name)
+        if local_name.startswith("rsi_constellation_"):
+            slug = idx.get(local_name + "_gs", slug)
+        slug = slug or local_name.replace("_", "-")
+        return index, fetch_hardpoints(slug, name, use_detail_cache)
+
+    with futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        pending = {pool.submit(fetch_ship, i): i for i in range(len(ships))}
+        for completed, future in enumerate(futures.as_completed(pending), 1):
+            index, hardpoints_by_ship[index] = future.result()
+            if completed % 25 == 0 or completed == len(ships):
+                print(f"  已拉取 {completed}/{len(ships)}")
 
     result = {}
     missing, empty = [], []
-    for i, (local_name, name) in enumerate(ships, 1):
-        slug = idx.get(local_name) or local_name.replace("_", "-")
-        hp = fetch_hardpoints(slug, name, use_cache)
+    for i, ((local_name, _), hp) in enumerate(zip(ships, hardpoints_by_ship), 1):
         if hp is None:
             missing.append(local_name)
+            if local_name in previous:
+                result[local_name] = previous[local_name]
+                print(f"  {local_name}: 无当前详情，沿用上次硬点")
             continue
         weapons = collect_weapons(hp)
         if not weapons:
@@ -183,6 +235,11 @@ def main():
         result[local_name] = weapons
         if i <= 5 or local_name in ("anvl_lightning_f8c", "anvl_hawk"):
             print(f"  [{i}/{len(ships)}] {local_name}: {summarize(weapons)}")
+
+    if len(result) < len(previous):
+        raise RuntimeError(
+            f"新硬点覆盖数 {len(result)} 低于旧快照 {len(previous)}，拒绝覆盖"
+        )
 
     json.dump(result, open(args.out, "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))

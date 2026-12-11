@@ -1,162 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/hud_screen_bg"
-    android:orientation="vertical">
+    android:layout_height="match_parent">
 
-    <LinearLayout
+    <com.euedrc.bugsc.HudSpaceBackdropView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/sc_bg"
-        android:orientation="vertical"
-        android:padding="12dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:letterSpacing="0.2"
-            android:text="SCM // MARKET"
-            android:textColor="@color/sc_accent"
-            android:textSize="11sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:letterSpacing="0.1"
-                android:text="SCM 市场"
-                android:textColor="@color/sc_text"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_total"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="—"
-                android:textColor="@color/sc_text_dim"
-                android:textSize="10sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/et_search"
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_weight="1"
-                android:background="@drawable/input_bg"
-                android:hint="搜索商品名称…"
-                android:imeOptions="actionSearch"
-                android:inputType="text"
-                android:paddingHorizontal="12dp"
-                android:textColor="@color/sc_text"
-                android:textColorHint="@color/sc_text_dim"
-                android:textSize="13sp" />
-
-            <Button
-                android:id="@+id/btn_search"
-                style="?android:attr/buttonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:layout_marginStart="8dp"
-                android:backgroundTint="@color/sc_accent"
-                android:gravity="center"
-                android:minHeight="0dp"
-                android:minWidth="72dp"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="0dp"
-                android:text="搜索"
-                android:textColor="@color/sc_ink"
-                android:textSize="13sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/btn_tab_sell"
-                style="?android:attr/buttonStyle"
-                android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="4dp"
-                android:backgroundTint="@color/sc_accent"
-                android:gravity="center"
-                android:minHeight="0dp"
-                android:paddingVertical="0dp"
-                android:text="出售"
-                android:textColor="@color/sc_ink"
-                android:textSize="13sp" />
-
-            <Button
-                android:id="@+id/btn_tab_buy"
-                style="?android:attr/buttonStyle"
-                android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_weight="1"
-                android:layout_marginStart="4dp"
-                android:backgroundTint="@color/sc_panel2"
-                android:gravity="center"
-                android:minHeight="0dp"
-                android:paddingVertical="0dp"
-                android:text="求购"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp" />
-        </LinearLayout>
-    </LinearLayout>
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
 
     <ScrollView
         android:id="@+id/scroll_view"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="12dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="16dp">
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="150dp">
+
+            <!-- 顶部：标题与总数 -->
+            <LinearLayout
+                style="@style/HudTopBar"
+                android:layout_marginBottom="2dp">
+
+                <TextView
+                    style="@style/HudUiPageTitle"
+                    android:text="SCM 市场" />
+
+                <TextView
+                    android:id="@+id/tv_total"
+                    style="@style/HudTopBarCount"
+                    android:text="—" />
+            </LinearLayout>
+
+            <!-- 搜索 -->
+            <LinearLayout
+                style="@style/HudSearch"
+                android:layout_marginTop="8dp">
+
+                <ImageView
+                    style="@style/HudSearchIcon"
+                    android:contentDescription=""
+                    android:src="@drawable/ic_query_search"
+                    android:tint="@color/hud_text_2" />
+
+                <EditText
+                    android:id="@+id/et_search"
+                    style="@style/HudSearchInput"
+                    android:hint="搜索商品名称…" />
+
+                <ImageView
+                    android:id="@+id/btn_search"
+                    style="@style/HudSearchGo"
+                    android:clickable="true"
+                    android:contentDescription="搜索"
+                    android:focusable="true"
+                    android:src="@drawable/ic_hud_arrow" />
+            </LinearLayout>
+
+            <!-- 出售 / 求购 -->
+            <LinearLayout
+                style="@style/HudMktSeg"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:id="@+id/btn_tab_sell"
+                    style="@style/HudMktSegItem"
+                    android:text="出售" />
+
+                <TextView
+                    android:id="@+id/btn_tab_buy"
+                    style="@style/HudMktSegItem"
+                    android:text="求购" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/tv_loading"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/HudMktCaption"
                 android:layout_marginTop="32dp"
                 android:gravity="center"
                 android:text="加载中…"
-                android:textColor="@color/sc_text_dim"
                 android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/tv_empty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:background="@drawable/card_bg"
+                style="@style/HudMktCaption"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/hud_tools_card_bg"
                 android:gravity="center"
-                android:padding="16dp"
+                android:padding="18dp"
                 android:text="暂无订单"
-                android:textColor="@color/sc_text_mid"
                 android:textSize="13sp"
                 android:visibility="gone" />
 
@@ -164,23 +102,29 @@
                 android:id="@+id/container_list"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/hud_tools_card_bg"
                 android:orientation="vertical"
                 android:visibility="gone" />
 
             <Button
                 android:id="@+id/btn_load_more"
-                style="?android:attr/buttonStyle"
+                style="@style/HudMktCompactButton"
                 android:layout_width="match_parent"
-                android:layout_height="42dp"
                 android:layout_marginTop="10dp"
-                android:backgroundTint="@color/sc_panel2"
-                android:gravity="center"
-                android:minHeight="0dp"
-                android:paddingVertical="0dp"
                 android:text="加载更多"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp"
                 android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
-</LinearLayout>
+
+    <Button
+        android:id="@+id/btn_market_create"
+        style="@style/HudMktFabButton"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="24dp"
+        android:contentDescription="创建订单"
+        android:drawableStart="@drawable/ic_add_24"
+        android:drawablePadding="8dp"
+        android:text="创建订单" />
+</FrameLayout>

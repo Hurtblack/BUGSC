@@ -1,8 +1,5 @@
 package com.euedrc.bugsc.blueprint
 
-import android.content.res.ColorStateList
-import android.graphics.Color
-import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -10,39 +7,56 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.euedrc.bugsc.R
+import com.euedrc.bugsc.OnlineCatalogCardView
+import com.euedrc.bugsc.analytics.AnalyticsTracker
+import com.euedrc.bugsc.data.AppServices
+import com.euedrc.bugsc.data.OnlineCatalogCard
+import android.widget.Toast
+import com.euedrc.bugsc.data.OnlineCatalogKind
+import com.euedrc.bugsc.data.OnlineCatalogLookup
+import com.euedrc.bugsc.data.OnlineCatalogOutcome
+import com.euedrc.bugsc.data.catalogIdentity
+import com.euedrc.bugsc.data.catalogEntityKey
 import com.google.android.material.chip.Chip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * 蓝图图鉴：按分类与材料搜索本地蓝图，可补充线上条目。
+ */
 class BlueprintFragment : Fragment() {
 
     // ---- views ----
     private lateinit var tvDataVer: TextView
     private lateinit var etSearch: EditText
-    private lateinit var btnSearch: Button
+    private lateinit var btnSearch: ImageView
     private lateinit var containerChips: LinearLayout
     private lateinit var tvLoading: TextView
     private lateinit var tvEmpty: TextView
+    private lateinit var containerOnline: LinearLayout
     private lateinit var containerList: LinearLayout
-    private lateinit var btnMore: Button
+    private lateinit var btnMore: android.widget.Button
 
     // ---- data ----
     private lateinit var repo: BlueprintDataRepository
-    private lateinit var translations: CodexTranslations
 
     /** nameEn → (displayName, categoryTop) pre-built for fast filtering */
-    private var allItems: List<BlueprintListItem> = emptyList()
-    private var filtered: List<BlueprintListItem> = emptyList()
+    private var allItems: List<BlueprintSummary> = emptyList()
+    private var filtered: List<BlueprintSummary> = emptyList()
     private var selectedCategory: String = CAT_ALL
     private var displayCount = PAGE_SIZE
+    private var onlineCards: List<OnlineCatalogCard> = emptyList()
+    private var onlineQuery: String = ""
+    private var onlineToken = 0L
+    private val onlineMissionDetails = HashMap<String, OnlineCatalogCard>()
 
     /** 任务浏览模式数据（首次切到「任务」chip 时懒加载）。 */
     private var allMissions: List<RewardMission> = emptyList()
@@ -63,21 +77,38 @@ class BlueprintFragment : Fragment() {
         containerChips = view.findViewById(R.id.container_category_chips)
         tvLoading = view.findViewById(R.id.tv_loading)
         tvEmpty = view.findViewById(R.id.tv_empty)
+        containerOnline = view.findViewById(R.id.container_online)
         containerList = view.findViewById(R.id.container_list)
         btnMore = view.findViewById(R.id.btn_more)
 
         repo = BlueprintDataRepository(requireContext())
 
-        btnSearch.setOnClickListener { applyFilter() }
+        btnSearch.setOnClickListener {
+            track("search")
+            applyFilter()
+            searchOnline()
+        }
         etSearch.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) { applyFilter(); true } else false
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                track("search")
+                applyFilter()
+                searchOnline()
+                true
+            } else false
         }
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) { applyFilter() }
+            override fun afterTextChanged(s: Editable?) {
+                if (s?.toString()?.trim() != onlineQuery) {
+                    onlineCards = emptyList()
+                    onlineMissionDetails.clear()
+                }
+                applyFilter()
+            }
         })
         btnMore.setOnClickListener {
+            track("load_more")
             displayCount += PAGE_SIZE
             if (isMissionMode) renderMissionList() else renderList()
         }
@@ -94,34 +125,13 @@ class BlueprintFragment : Fragment() {
         btnMore.visibility = View.GONE
 
         lifecycleScope.launch {
-            val (t, index, ver) = withContext(Dispatchers.IO) {
+            val (items, ver) = withContext(Dispatchers.IO) {
                 val t = repo.loadTranslations()
-                val index = repo.loadScCraftIndex()   // reads JSON once for all 1520 entries
+                val index = repo.loadScCraftIndex()   // Room 轻量索引；首次导入失败时才回退 JSON
                 val gameVer = repo.gameVersion(BlueprintDataRepository.Dataset.SCCRAFT) ?: "v${repo.currentVersion(BlueprintDataRepository.Dataset.SCCRAFT)}"
-                Triple(t, index, gameVer)
+                index.map { it.toBlueprintSummary(t::itemName) }.sortedBy { it.displayName } to gameVer
             }
-
-            translations = t
-            allItems = index.map { entry ->
-                val nameCn = t.itemName(entry.nameEn)
-                val catTop = entry.category.split("/").firstOrNull()?.trim() ?: ""
-                val materialTokens = entry.materials.flatMap { matEn ->
-                    val cn = t.itemName(matEn)
-                    if (cn != null && cn != matEn) listOf(matEn.lowercase(), cn.lowercase())
-                    else listOf(matEn.lowercase())
-                }
-                BlueprintListItem(
-                    nameEn = entry.nameEn,
-                    nameCn = nameCn,
-                    displayName = if (nameCn != null && nameCn != entry.nameEn) nameCn else entry.nameEn,
-                    categoryTop = catTop,
-                    categoryFull = entry.category,
-                    craftTimeSeconds = entry.craftTimeSeconds,
-                    missionCount = entry.missionCount,
-                    materialsEn = entry.materials,
-                    materialSearchTokens = materialTokens,
-                )
-            }.sortedBy { it.displayName }
+            allItems = items
 
             tvDataVer.text = "$ver · ${allItems.size}个"
             tvLoading.visibility = View.GONE
@@ -140,20 +150,23 @@ class BlueprintFragment : Fragment() {
     }
 
     private fun buildCategoryChip(key: String, label: String): Chip {
-        return Chip(requireContext()).apply {
+        return (layoutInflater.inflate(R.layout.hud_filter_chip, containerChips, false) as Chip).apply {
             text = label
-            isCheckable = true
-            isCheckedIconVisible = false
-            setEnsureMinTouchTargetSize(false)
-            chipMinHeight = 0f
-            val isSelected = key == selectedCategory
-            chipBackgroundColor = ColorStateList.valueOf(
-                if (isSelected) Color.parseColor("#21d4ff") else Color.parseColor("#14222e")
-            )
-            setTextColor(if (isSelected) Color.parseColor("#001119") else Color.parseColor("#7c95a8"))
-            isChecked = isSelected
+            isChecked = key == selectedCategory
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { marginEnd = 8.dp }
             setOnClickListener {
+                track(if (key == CAT_MISSIONS) "category_missions" else "category_filter")
+                val changedDataKind = isMissionMode != (key == CAT_MISSIONS)
                 selectedCategory = key
+                if (changedDataKind) {
+                    onlineToken += 1L
+                    onlineCards = emptyList()
+                    onlineQuery = ""
+                    onlineMissionDetails.clear()
+                }
                 setupCategoryChips()
                 displayCount = PAGE_SIZE
                 applyFilter()
@@ -166,20 +179,16 @@ class BlueprintFragment : Fragment() {
     private fun applyFilter() {
         val query = etSearch.text.toString().trim().lowercase()
         if (isMissionMode) { applyMissionFilter(query); return }
-        filtered = allItems.filter { item ->
-            val matchCat = selectedCategory == CAT_ALL || item.categoryTop == selectedCategory
-            val matchQuery = query.isEmpty()
-                || item.displayName.lowercase().contains(query)
-                || item.nameEn.lowercase().contains(query)
-                || item.materialSearchTokens.any { it.contains(query) }
-            matchCat && matchQuery
-        }
+        filtered = allItems.filter { it.matches(query, selectedCategory) }
         displayCount = PAGE_SIZE
         renderList()
     }
 
     private fun renderList() {
-        if (filtered.isEmpty()) {
+        containerOnline.removeAllViews()
+        containerList.removeAllViews()
+        onlineCards.forEach { containerOnline.addView(OnlineCatalogCardView.create(requireContext(), it)) }
+        if (filtered.isEmpty() && onlineCards.isEmpty()) {
             tvEmpty.visibility = View.VISIBLE
             containerList.visibility = View.GONE
             btnMore.visibility = View.GONE
@@ -188,107 +197,104 @@ class BlueprintFragment : Fragment() {
         tvEmpty.visibility = View.GONE
         containerList.visibility = View.VISIBLE
 
+        val query = etSearch.text.toString()
         val toShow = filtered.take(displayCount)
-        containerList.removeAllViews()
-        toShow.forEach { item ->
-            containerList.addView(buildItemCard(item))
+        toShow.forEachIndexed { index, item ->
+            if (index > 0) containerList.addView(HudBpUi.rowDivider(requireContext()))
+            containerList.addView(buildItemCard(item, query))
         }
 
         btnMore.visibility = if (filtered.size > displayCount) View.VISIBLE else View.GONE
         btnMore.text = "加载更多（还有 ${filtered.size - displayCount} 个）"
     }
 
-    private fun buildItemCard(item: BlueprintListItem): View {
-        val lp = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-        ).apply { topMargin = 8.dp }
-
-        val card = LinearLayout(requireContext()).apply {
-            layoutParams = lp
-            orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.card_bg)
-            setPadding(14.dp, 12.dp, 14.dp, 12.dp)
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { openDetail(item.nameEn) }
-        }
-
-        // Name row
-        val nameRow = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-        }
-
-        val tvName = TextView(requireContext()).apply {
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            text = item.displayName
-            textSize = 15f
-            setTextColor(Color.parseColor("#d8eaf2"))
-            typeface = Typeface.DEFAULT_BOLD
-        }
-        nameRow.addView(tvName)
-
-        if (item.missionCount > 0) {
-            val tvMission = TextView(requireContext()).apply {
-                text = "任务×${item.missionCount}"
-                textSize = 10f
-                setTextColor(Color.parseColor("#001119"))
-                setBackgroundColor(Color.parseColor("#4ade80"))
-                setPadding(4.dp, 2.dp, 4.dp, 2.dp)
+    private fun searchOnline() {
+        val query = etSearch.text.toString().trim()
+        if (query.isBlank()) return
+        val kind = if (isMissionMode) OnlineCatalogKind.MISSION else OnlineCatalogKind.BLUEPRINT
+        val token = ++onlineToken
+        lifecycleScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching { OnlineCatalogLookup.search(AppServices.shipOnline, kind, query) }
+                    .getOrDefault(OnlineCatalogOutcome(emptyList()))
             }
-            nameRow.addView(tvMission)
-        }
-        card.addView(nameRow)
-
-        // English name (only when different from display)
-        if (item.nameCn != null && item.nameCn != item.nameEn) {
-            val tvEn = TextView(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = 2.dp }
-                text = item.nameEn
-                textSize = 11f
-                setTextColor(Color.parseColor("#4a6377"))
-                typeface = Typeface.MONOSPACE
+            val currentKind = if (isMissionMode) OnlineCatalogKind.MISSION else OnlineCatalogKind.BLUEPRINT
+            if (!isAdded || token != onlineToken || currentKind != kind ||
+                etSearch.text.toString().trim() != query
+            ) {
+                return@launch
             }
-            card.addView(tvEn)
-        }
-
-        // Meta row: category + craft time
-        val metaRow = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = 6.dp }
-        }
-
-        val tvCat = TextView(requireContext()).apply {
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            text = item.categoryFull.substringAfter("/").trim().ifBlank { item.categoryFull }
-            textSize = 11f
-            setTextColor(Color.parseColor("#7c95a8"))
-        }
-        metaRow.addView(tvCat)
-
-        if (item.craftTimeSeconds > 0) {
-            val tvTime = TextView(requireContext()).apply {
-                text = formatTime(item.craftTimeSeconds)
-                textSize = 11f
-                setTextColor(Color.parseColor("#21d4ff"))
-                typeface = Typeface.MONOSPACE
+            // 线上蓝图/任务只做补充展示：SCAPI 的 craft/mission 详情缺材料名称、完整品质曲线、
+            // 候选材料与掉率，覆盖或写回本地 sc-craft / SCMDB 数据会让详情页算错。
+            val cards = if (kind == OnlineCatalogKind.BLUEPRINT) {
+                supplementaryBlueprintCards(outcome.results)
+            } else {
+                mergeOnlineMissions(outcome.results)
             }
-            metaRow.addView(tvTime)
+            // 在线失败只提示一次，本地蓝图/任务数据照常展示。
+            outcome.message?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
+            onlineQuery = query
+            onlineCards = cards
+            if (isMissionMode) renderMissionList() else applyFilter()
+            // 本地条目始终来自本地权威数据，这里只说明补充了几条线上条目。
+            if (cards.isNotEmpty()) tvDataVer.text = "本地数据 · ${allItems.size}个 · 线上补充 ${cards.size}项"
         }
-        card.addView(metaRow)
+    }
 
-        return card
+    private fun mergeOnlineMissions(cards: List<OnlineCatalogCard>): List<OnlineCatalogCard> {
+        onlineMissionDetails.clear()
+        return cards.filter { card ->
+            val keys = listOf(card.nameEn, card.nameCn).map(::catalogIdentity).filter(String::isNotBlank).toSet()
+            val local = allMissions.firstOrNull { mission ->
+                mission.guid == card.id ||
+                    (mission.debugName?.isNotBlank() == true &&
+                        catalogEntityKey(mission.debugName) == catalogEntityKey(card.id)) ||
+                    catalogIdentity(mission.title) in keys || catalogIdentity(mission.titleCn) in keys ||
+                    catalogIdentity(mission.debugName) in keys
+            }
+            if (local != null) onlineMissionDetails[local.guid] = card
+            local == null
+        }
+    }
+
+    /**
+     * 线上蓝图只作为补充条目展示，绝不写回本地蓝图列表或详情缓存。
+     *
+     * 本地 sc-craft 数据是蓝图的权威来源：它带有材料名称、localization key、完整品质曲线、
+     * 候选材料与任务掉率。SCAPI 的 craft 详情没有这些字段，一旦覆盖同名本地条目或进入
+     * 详情入口，品质计算就会拿着残缺配方算出错误结果。因此这里只保留本地没有的条目。
+     */
+    private fun supplementaryBlueprintCards(cards: List<OnlineCatalogCard>): List<OnlineCatalogCard> =
+        cards.filter { card ->
+            val keys = listOf(card.nameEn, card.nameCn).map(::catalogIdentity).filter(String::isNotBlank).toSet()
+            allItems.none { local ->
+                (card.id.isNotBlank() && local.blueprintId.isNotBlank() &&
+                    catalogEntityKey(local.blueprintId) == catalogEntityKey(card.id)) ||
+                    catalogIdentity(local.nameEn) in keys ||
+                    catalogIdentity(local.displayName) in keys
+            }
+        }
+
+    private fun buildItemCard(item: BlueprintSummary, query: String): View {
+        val row = layoutInflater.inflate(R.layout.hud_bp_item_blueprint, containerList, false)
+        val hit = item.matchingMaterialsLabel(query)
+        fun bind(id: Int, value: String?) {
+            row.findViewById<TextView>(id).apply {
+                text = value
+                visibility = if (value.isNullOrBlank()) View.GONE else View.VISIBLE
+            }
+        }
+        bind(R.id.blueprint_name, item.displayName)
+        bind(R.id.blueprint_english, item.nameEn.takeIf { it != item.displayName })
+        bind(R.id.blueprint_material_hit, hit)
+        bind(R.id.blueprint_meta, item.listMetadata(showCategory = hit == null))
+        bind(R.id.blueprint_duration, item.craftTimeLabel())
+        row.setOnClickListener { openDetail(item.nameEn) }
+        return row
     }
 
     private fun openDetail(nameEn: String) {
+        track("open_detail")
         val sheet = BlueprintDetailSheet.newInstance(nameEn)
         sheet.show(parentFragmentManager, "blueprint_detail")
     }
@@ -303,7 +309,7 @@ class BlueprintFragment : Fragment() {
             btnMore.visibility = View.GONE
             lifecycleScope.launch {
                 val ms = withContext(Dispatchers.IO) { repo.loadAllMissions() }
-                allMissions = ms.sortedByDescending { it.rewardUec ?: 0L }
+                allMissions = ms.sortedByDescending { it.rewardUec }
                 missionsLoaded = true
                 tvLoading.visibility = View.GONE
                 if (isMissionMode) filterAndRenderMissions(query)
@@ -326,7 +332,10 @@ class BlueprintFragment : Fragment() {
     }
 
     private fun renderMissionList() {
-        if (filteredMissions.isEmpty()) {
+        containerOnline.removeAllViews()
+        containerList.removeAllViews()
+        onlineCards.forEach { containerOnline.addView(OnlineCatalogCardView.create(requireContext(), it)) }
+        if (filteredMissions.isEmpty() && onlineCards.isEmpty()) {
             tvEmpty.visibility = View.VISIBLE
             containerList.visibility = View.GONE
             btnMore.visibility = View.GONE
@@ -336,8 +345,10 @@ class BlueprintFragment : Fragment() {
         containerList.visibility = View.VISIBLE
 
         val toShow = filteredMissions.take(displayCount)
-        containerList.removeAllViews()
-        toShow.forEach { containerList.addView(buildMissionCard(it)) }
+        toShow.forEachIndexed { index, item ->
+            if (index > 0) containerList.addView(HudBpUi.rowDivider(requireContext()))
+            containerList.addView(buildMissionCard(item))
+        }
 
         btnMore.visibility = if (filteredMissions.size > displayCount) View.VISIBLE else View.GONE
         btnMore.text = "加载更多（还有 ${filteredMissions.size - displayCount} 个）"
@@ -345,76 +356,53 @@ class BlueprintFragment : Fragment() {
 
     private fun buildMissionCard(m: RewardMission): View {
         val card = LinearLayout(requireContext()).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = 8.dp }
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.card_bg)
-            setPadding(14.dp, 12.dp, 14.dp, 12.dp)
+            setPadding(14.dp, 10.dp, 14.dp, 11.dp)
             isClickable = true
             isFocusable = true
+            foreground = HudBpUi.selectableForeground(context)
             setOnClickListener {
+                track("open_mission_detail")
                 MissionDetailSheet.newInstance(m.guid).show(parentFragmentManager, "mission_detail")
             }
         }
-        card.addView(TextView(requireContext()).apply {
-            text = m.displayTitle
-            textSize = 15f
-            setTextColor(Color.parseColor("#d8eaf2"))
-            typeface = Typeface.DEFAULT_BOLD
-        })
+        card.addView(HudBpUi.text(requireContext(), m.displayTitle, R.color.hud_text_1, 16f, bold = true))
         if (m.cardSecondaryLine.isNotBlank()) {
-            card.addView(TextView(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = 6.dp }
-                text = m.cardSecondaryLine
-                textSize = 11f
-                setTextColor(Color.parseColor("#7c95a8"))
-            })
+            card.addView(
+                HudBpUi.text(requireContext(), m.cardSecondaryLine, R.color.hud_text_2, 13f).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                    ).apply { topMargin = 2.dp }
+                },
+            )
         }
-        if (m.cardTertiaryBadges.isNotEmpty()) {
-            card.addView(TextView(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = 6.dp }
-                text = m.cardTertiaryBadges.joinToString(" · ")
-                textSize = 11f
-                setTextColor(Color.parseColor("#21d4ff"))
-            })
+        val tags = m.cardTertiaryBadges +
+            if (onlineMissionDetails.containsKey(m.guid)) listOf("线上已核对") else emptyList()
+        if (tags.isNotEmpty()) {
+            card.addView(
+                HudBpUi.text(requireContext(), tags.joinToString(" · "), R.color.hud_text_3, 12f).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                    ).apply { topMargin = 4.dp }
+                },
+            )
         }
         return card
     }
 
     // ---- helpers ----
 
-    private fun formatTime(seconds: Int): String {
-        return when {
-            seconds < 60 -> "${seconds}s"
-            seconds < 3600 -> "${seconds / 60}m ${seconds % 60}s"
-            else -> "${seconds / 3600}h ${(seconds % 3600) / 60}m"
-        }
-    }
-
     private val Int.dp: Int get() = (this * resources.displayMetrics.density).toInt()
 
+    private fun track(feature: String) {
+        AnalyticsTracker.get(requireContext()).trackFeatureClick("blueprint", feature)
+    }
+
     companion object {
-        private const val CAT_ALL = "__all__"
+        private const val CAT_ALL = "All"
         private const val CAT_MISSIONS = "__missions__"
         private const val PAGE_SIZE = 40
     }
 }
-
-data class BlueprintListItem(
-    val nameEn: String,
-    val nameCn: String?,
-    val displayName: String,
-    val categoryTop: String,
-    val categoryFull: String,
-    val craftTimeSeconds: Int,
-    val missionCount: Int,
-    /** 该蓝图所有槽位材料的英文名，用于详情展示。 */
-    val materialsEn: List<String> = emptyList(),
-    /** 预先小写化的材料英/中文名 token，用于搜索匹配。 */
-    val materialSearchTokens: List<String> = emptyList(),
-)

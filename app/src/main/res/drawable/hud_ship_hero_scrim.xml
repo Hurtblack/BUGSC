@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 船图底部渐隐，融进卡片面 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#1A05090F"
+        android:centerColor="#0005090F"
+        android:endColor="#F20F1A25" />
+</shape>

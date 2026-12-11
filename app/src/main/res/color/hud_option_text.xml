@@ -1,0 +1,5 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="@color/sc_accent" />
+    <item android:state_activated="true" android:color="@color/sc_accent" />
+    <item android:color="@color/hud_text_1" />
+</selector>

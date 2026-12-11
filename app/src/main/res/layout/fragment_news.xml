@@ -1,89 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/hud_screen_bg">
+    android:layout_height="match_parent">
+
+    <com.euedrc.bugsc.HudSpaceBackdropView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
+    <ScrollView
+        android:id="@+id/scroll_news"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:letterSpacing="0.2"
-            android:text="UEE // NEWS"
-            android:textColor="@color/sc_accent"
-            android:textSize="11sp" />
+        <LinearLayout style="@style/HudHomeTopBar">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:letterSpacing="0.12"
-            android:text="资讯"
-            android:textColor="@color/sc_text"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            <TextView
+                style="@style/HudUiPageTitle"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="资讯" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="直连 citizenwiki 新闻接口，点击条目直接打开原文"
-            android:textColor="@color/sc_text_mid"
-            android:textSize="13sp" />
+            <ImageView
+                android:id="@+id/btn_news_refresh"
+                style="@style/HudIconBtn"
+                android:contentDescription="刷新资讯"
+                android:src="@drawable/ic_hud_refresh" />
+        </LinearLayout>
 
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
+            style="@style/HudSearch"
+            android:layout_marginTop="4dp">
+
+            <ImageView
+                style="@style/HudSearchIcon"
+                android:contentDescription=""
+                android:src="@drawable/ic_query_search"
+                android:tint="@color/hud_text_2" />
 
             <EditText
                 android:id="@+id/et_news_search"
-                android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_weight="1"
-                android:background="@drawable/input_bg"
-                android:hint="搜索新闻标题 / 摘要…"
-                android:imeOptions="actionSearch"
-                android:inputType="text"
-                android:paddingHorizontal="12dp"
-                android:textColor="@color/sc_text"
-                android:textColorHint="@color/sc_text_dim"
-                android:textSize="14sp" />
+                style="@style/HudSearchInput"
+                android:hint="搜索新闻标题 / 摘要…" />
 
-            <Button
+            <ImageView
                 android:id="@+id/btn_news_search"
-                style="?android:attr/buttonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginStart="8dp"
-                android:backgroundTint="@color/sc_accent"
-                android:text="搜索"
-                android:textColor="@color/sc_ink"
-                android:textSize="14sp" />
+                style="@style/HudSearchGo"
+                android:contentDescription="搜索"
+                android:src="@drawable/ic_hud_arrow" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tv_news_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textColor="@color/sc_text_mid"
-            android:textSize="13sp" />
+        <LinearLayout style="@style/HudHomeCaptionRow">
+
+            <TextView
+                android:id="@+id/tv_news_status"
+                style="@style/HudCaption"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:accessibilityLiveRegion="polite" />
+
+            <TextView
+                android:id="@+id/tv_news_page"
+                style="@style/HudCaption"
+                android:layout_marginStart="10dp"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/container_news_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="24dp"
-            android:orientation="vertical" />
+            android:divider="@drawable/hud_home_divider"
+            android:orientation="vertical"
+            android:showDividers="middle" />
 
+        <TextView
+            android:id="@+id/tv_news_paging"
+            style="@style/HudHomeBlockAction"
+            android:layout_marginTop="10dp"
+            android:visibility="gone" />
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</FrameLayout>

@@ -2,9 +2,8 @@
 """
 Export SCMDB mission library into an app asset.
 
-This is intentionally separate from blueprint data. SCMDB missions are the
-source of truth for mission details; blueprint data only links blueprints to
-mission IDs and drop chances.
+This exporter reads the legacy SCMDB source. For the public SCM mission browser,
+use gen_scm_mission_catalog.py. Blueprint associations are exported separately.
 """
 
 import argparse
@@ -27,12 +26,21 @@ SSL_CONTEXT = ssl.create_default_context()
 SSL_CONTEXT.check_hostname = False
 SSL_CONTEXT.verify_mode = ssl.CERT_NONE
 TAG_RE = re.compile(r"<[^>]+>")
+RETRY = 5
 
 
 def get_json(url):
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=45, context=SSL_CONTEXT) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    last_error = None
+    for attempt in range(RETRY):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=45, context=SSL_CONTEXT) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as error:  # noqa: BLE001
+            last_error = error
+            if attempt + 1 < RETRY:
+                time.sleep(1.5 * (attempt + 1))
+    raise last_error
 
 
 def latest_game_version():

@@ -14,7 +14,7 @@ import java.io.File
  *   1. 文件能解析, 关键字段齐全
  *   2. 所有材料 qty 均非 null (我们已补全)
  *   3. 不可用任务数符合预期 (石英3 + DCP3 + 升天6 = 12)
- *   4. 关键任务(Polaris/Idris-P/游隼维克洛改版) 字段正确
+ *   4. 关键任务(Polaris/Idris-P/L-22头狼/快帆) 字段正确
  *   5. 材料反查可命中典型材料
  */
 class WikeloRepositoryTest {
@@ -32,6 +32,8 @@ class WikeloRepositoryTest {
         assertEquals("维克洛来到星系", firstPre.optString("name_cn"))
         assertEquals(2, firstPre.getJSONArray("materials").length())
         assertTrue("应有数十条交易", tr.length() > 50)
+        assertEquals("4.10.0 LIVE V1", tradesJson.getJSONObject("meta").optString("version"))
+        assertEquals("4.10 图应包含 86 个任务（含前置）", 86, pre.length() + tr.length())
     }
 
     @Test
@@ -101,19 +103,53 @@ class WikeloRepositoryTest {
     }
 
     @Test
-    fun `Peregrine Wikelo Mod L-22 has reward 30 (per user-confirmed value)`() {
-        val arr = tradesJson.getJSONArray("trades")
-        var found: JSONObject? = null
-        for (i in 0 until arr.length()) {
-            val t = arr.getJSONObject(i)
-            if (t.optString("name_cn") == "游隼维克洛改版" &&
-                t.optString("reward_item").startsWith("L-22")) {
-                found = t
-                break
-            }
-        }
-        assertNotNull("游隼维克洛改版 (L-22头狼) 未找到", found)
-        assertEquals(30, found!!.getJSONObject("reputation").optInt("reward"))
+    fun `Extra Special Wolf maps to L-22 with unknown reward`() {
+        val wolf = findTrade("格外特别的狼")!!
+        assertEquals("Extra Special Wolf", wolf.optString("name_en"))
+        assertTrue(wolf.optString("reward_item").startsWith("L-22"))
+        assertTrue(wolf.getJSONObject("reputation").isNull("reward"))
+        assertEquals("Metamaterial Test #146", wolf.getJSONArray("materials").getJSONObject(0).optString("name_cn"))
+    }
+
+    @Test
+    fun `4_9 adds Clipper trade and metamaterial 152`() {
+        val clipper = findTrade("快帆立即起飞")!!
+        assertEquals("Clipper Flight Now", clipper.optString("name_en"))
+        assertTrue(clipper.optBoolean("new_this_version"))
+        assertTrue(clipper.optString("reward_item").startsWith("快帆"))
+        assertTrue(clipper.getJSONObject("reputation").isNull("reward"))
+        assertEquals("Metamaterial Test #152", clipper.getJSONArray("materials").getJSONObject(0).optString("name_cn"))
+
+        val materialNames = materialsJson.getJSONArray("materials")
+        val names = (0 until materialNames.length()).map { materialNames.getJSONObject(it).optString("name_en") }
+        assertTrue("材料表缺少 Metamaterial Test #152", "Metamaterial Test #152" in names)
+        assertTrue("材料表缺少 Stileron", "Stileron" in names)
+        assertTrue("材料表缺少 Ouratite", "Ouratite" in names)
+    }
+
+    @Test
+    fun `4_10 includes both super heavy snowland exchanges`() {
+        val vendetta = findTrade("太多枪了")!!
+        assertEquals("Too Much Gun", vendetta.optString("name_en"))
+        assertEquals("超重", vendetta.optString("category"))
+        assertEquals("世仇重机枪【雪地迷彩】", vendetta.optString("reward_item"))
+        assertEquals(10, vendetta.getJSONObject("reputation").optInt("reward"))
+
+        val bulH4 = findTrade("又重又亮")!!
+        assertEquals("Heavy And Bright", bulH4.optString("name_en"))
+        assertEquals("超重", bulH4.optString("category"))
+        assertEquals("BUL-H4超重甲套装【雪地迷彩】", bulH4.optString("reward_item"))
+        assertEquals(10, bulH4.getJSONObject("reputation").optInt("reward"))
+
+        val idx = buildAcquisitionIndex()
+        assertTrue(idx["世仇重机枪"]!!.first().contains("围攻奥里森"))
+        assertTrue(idx["BUL-H4超重甲全套"]!!.first().contains("围攻奥里森"))
+    }
+
+    @Test
+    fun `Wikelo Navy F7 rewards F7C-M Super Hornet Mk II`() {
+        val navyF7 = findTrade("维克洛的海军F7")!!
+        assertEquals("超黄II (F7C-M Super Hornet Mk II)", navyF7.optString("reward_item"))
     }
 
     @Test

@@ -1,20 +1,26 @@
 package com.euedrc.bugsc.market
 
-import android.graphics.Color
-import android.graphics.Typeface
 import android.os.Bundle
+import android.text.TextUtils
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.*
+import androidx.annotation.StyleRes
+import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
+import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.euedrc.bugsc.ImageLoader
 import androidx.navigation.fragment.findNavController
+import com.euedrc.bugsc.ImageLoader
 import com.euedrc.bugsc.R
 import com.euedrc.bugsc.analytics.AnalyticsTracker
+import com.euedrc.bugsc.data.AppServices
+import com.euedrc.bugsc.requireScmLogin
+import com.euedrc.bugsc.ui.ImagePreviewDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -23,13 +29,13 @@ import java.util.Locale
 
 class MarketFragment : Fragment() {
 
-    private val client = ScmMarketClient()
+    private val marketOrders get() = AppServices.marketOrders
 
     private lateinit var tvTotal: TextView
     private lateinit var etSearch: EditText
-    private lateinit var btnSearch: Button
-    private lateinit var btnTabSell: Button
-    private lateinit var btnTabBuy: Button
+    private lateinit var btnSearch: ImageView
+    private lateinit var btnTabSell: TextView
+    private lateinit var btnTabBuy: TextView
     private lateinit var tvLoading: TextView
     private lateinit var tvEmpty: TextView
     private lateinit var containerList: LinearLayout
@@ -46,7 +52,6 @@ class MarketFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        AnalyticsTracker.get(requireContext()).trackPageView("market")
 
         tvTotal = view.findViewById(R.id.tv_total)
         etSearch = view.findViewById(R.id.et_search)
@@ -59,14 +64,27 @@ class MarketFragment : Fragment() {
         btnLoadMore = view.findViewById(R.id.btn_load_more)
         scrollView = view.findViewById(R.id.scroll_view)
 
-        btnTabSell.setOnClickListener { switchTab(TAB_SELL) }
-        btnTabBuy.setOnClickListener { switchTab(TAB_BUY) }
+        view.findViewById<View>(R.id.btn_market_create).setOnClickListener {
+            AnalyticsTracker.get(requireContext()).trackFeatureClick("market", "create_order")
+            requireScmLogin {
+                findNavController().navigate(R.id.MarketOrderEditFragment)
+            }
+        }
+        btnTabSell.setOnClickListener {
+            AnalyticsTracker.get(requireContext()).trackFeatureClick("market", "tab_sell")
+            switchTab(TAB_SELL)
+        }
+        btnTabBuy.setOnClickListener {
+            AnalyticsTracker.get(requireContext()).trackFeatureClick("market", "tab_buy")
+            switchTab(TAB_BUY)
+        }
         btnSearch.setOnClickListener { doSearch() }
         etSearch.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) { doSearch(); true } else false
         }
         btnLoadMore.setOnClickListener { loadMore() }
 
+        updateTabStyle()
         loadFirstPage()
     }
 
@@ -78,17 +96,15 @@ class MarketFragment : Fragment() {
     }
 
     private fun updateTabStyle() {
-        val activeColor = Color.parseColor("#21D4FF")
-        val inactiveColor = Color.parseColor("#111D2B")
-        val activeText = Color.parseColor("#001119")
-        val inactiveText = Color.parseColor("#7C95A8")
-
-        btnTabSell.backgroundTintList = android.content.res.ColorStateList.valueOf(
-            if (currentTab == TAB_SELL) activeColor else inactiveColor
+        val context = requireContext()
+        val activeText = ContextCompat.getColor(context, R.color.sc_ink)
+        val inactiveText = ContextCompat.getColor(context, R.color.hud_text_2)
+        btnTabSell.setBackgroundResource(
+            if (currentTab == TAB_SELL) R.drawable.hud_mkt_seg_on_bg else R.drawable.hud_mkt_seg_item_bg
         )
         btnTabSell.setTextColor(if (currentTab == TAB_SELL) activeText else inactiveText)
-        btnTabBuy.backgroundTintList = android.content.res.ColorStateList.valueOf(
-            if (currentTab == TAB_BUY) activeColor else inactiveColor
+        btnTabBuy.setBackgroundResource(
+            if (currentTab == TAB_BUY) R.drawable.hud_mkt_seg_on_bg else R.drawable.hud_mkt_seg_item_bg
         )
         btnTabBuy.setTextColor(if (currentTab == TAB_BUY) activeText else inactiveText)
     }
@@ -106,6 +122,7 @@ class MarketFragment : Fragment() {
     }
 
     private fun loadMore() {
+        AnalyticsTracker.get(requireContext()).trackFeatureClick("market", "load_more")
         currentPage++
         btnLoadMore.text = "加载中…"
         btnLoadMore.isEnabled = false
@@ -118,17 +135,20 @@ class MarketFragment : Fragment() {
         val keyword = etSearch.text.toString().trim()
         viewLifecycleOwner.lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
-                runCatching { client.fetchPage(currentTab, currentPage, PAGE_SIZE, keyword) }
+                runCatching { marketOrders.fetchPage(currentTab, currentPage, PAGE_SIZE, keyword) }
             }
             isLoading = false
             result.onSuccess { page ->
                 totalCount = page.total
-                tvTotal.text = "${totalCount}个"
+                tvTotal.text = "${totalCount} 个"
                 if (currentPage == 1 && page.list.isEmpty()) {
                     showEmpty()
                 } else {
                     showList()
-                    page.list.forEach { order -> containerList.addView(buildOrderCard(order)) }
+                    page.list.forEach { order ->
+                        if (containerList.childCount > 0) containerList.addView(buildDivider())
+                        containerList.addView(buildOrderRow(order))
+                    }
                     val loaded = containerList.childCount
                     btnLoadMore.visibility = if (loaded < totalCount) View.VISIBLE else View.GONE
                     btnLoadMore.text = "加载更多"
@@ -143,14 +163,15 @@ class MarketFragment : Fragment() {
         }
     }
 
-    private fun buildOrderCard(order: MarketOrder): View {
-        val card = LinearLayout(requireContext()).apply {
+    /** 订单行：缩略图 + 名称 + 单价 + 卖家地点 + 数量，等宽字体只用于价格与数量。 */
+    private fun buildOrderRow(order: MarketOrder): View {
+        val row = LinearLayout(requireContext()).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = 8.dp }
+            )
             orientation = LinearLayout.HORIZONTAL
-            setBackgroundResource(R.drawable.card_bg)
+            gravity = Gravity.CENTER_VERTICAL
             setPadding(12.dp, 10.dp, 12.dp, 10.dp)
             isClickable = true
             isFocusable = true
@@ -163,67 +184,101 @@ class MarketFragment : Fragment() {
             }
         }
 
-        if (order.thumbnailUrl.isNotBlank()) {
+        val previewUrl = order.thumbnailUrlHd.ifBlank { order.thumbnailUrl }
+        if (previewUrl.isNotBlank()) {
             val thumb = ImageView(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(84.dp, 84.dp).apply { marginEnd = 12.dp }
+                layoutParams = LinearLayout.LayoutParams(56.dp, 56.dp).apply { marginEnd = 12.dp }
                 scaleType = ImageView.ScaleType.CENTER_CROP
-                setBackgroundResource(R.drawable.card_bg_blue)
+                setBackgroundResource(R.drawable.hud_ui_thumb_bg)
+                clipToOutline = true
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    AnalyticsTracker.get(requireContext()).trackFeatureClick("market", "preview_image")
+                    ImagePreviewDialog.show(this@MarketFragment, listOf(previewUrl))
+                }
             }
-            card.addView(thumb)
-            ImageLoader.load(this, thumb, order.thumbnailUrlHd.ifBlank { order.thumbnailUrl })
+            row.addView(thumb)
+            ImageLoader.load(this, thumb, previewUrl)
         }
 
-        val textArea = LinearLayout(requireContext()).apply {
+        val main = LinearLayout(requireContext()).apply {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             orientation = LinearLayout.VERTICAL
         }
 
-        textArea.addView(cardText(order.itemName, "#d8eaf2", 15f, bold = true))
+        main.addView(marketText(R.style.HudMarketName, order.itemName).apply {
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        })
 
         val priceRow = LinearLayout(requireContext()).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = 4.dp }
+            )
             orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.BOTTOM
         }
-        priceRow.addView(cardText("¤ ${formatPrice(order.unitPrice)} aUEC", "#21d4ff", 13f).apply {
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        })
-        priceRow.addView(cardText("×${order.remainingQuantity}", "#7c95a8", 13f).apply {
+        priceRow.addView(marketText(R.style.HudMarketPrice, "¤${formatPrice(order.unitPrice)}").apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             )
         })
-        textArea.addView(priceRow)
+        priceRow.addView(marketText(R.style.HudMarketPriceUnit, "aUEC").apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { marginStart = 5.dp }
+        })
+        main.addView(priceRow)
 
         val metaLine = buildList {
             add(order.nickname)
             if (order.locationName.isNotBlank()) add(order.locationName)
         }.joinToString(" · ")
         if (metaLine.isNotBlank()) {
-            textArea.addView(cardText(metaLine, "#7c95a8", 11f, topMarginDp = 4))
+            main.addView(marketText(R.style.HudMarketBy, metaLine).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = 1.dp }
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            })
         }
 
-        card.addView(textArea)
-        return card
+        row.addView(main)
+
+        row.addView(marketText(R.style.HudMarketQty, "×${order.remainingQuantity}").apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { marginStart = 8.dp }
+        })
+        return row
+    }
+
+    private fun buildDivider(): View = View(requireContext()).apply {
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            1.dp,
+        )
+        setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.hud_line))
     }
 
     private fun formatPrice(price: Double): String =
         NumberFormat.getNumberInstance(Locale.US).format(price.toLong())
 
-    private fun cardText(text: String, color: String, sizeSp: Float, bold: Boolean = false, topMarginDp: Int = 0) =
-        TextView(requireContext()).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = topMarginDp.dp }
-            this.text = text
-            textSize = sizeSp
-            setTextColor(Color.parseColor(color))
-            if (bold) typeface = Typeface.DEFAULT_BOLD
-        }
+    private fun marketText(@StyleRes style: Int, text: String): TextView = TextView(requireContext()).apply {
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+        )
+        TextViewCompat.setTextAppearance(this, style)
+        this.text = text
+    }
 
     private fun showLoading() {
         tvLoading.visibility = View.VISIBLE

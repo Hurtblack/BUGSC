@@ -1,0 +1,95 @@
+name: SCMobiGlas
+options:
+  bundleIdPrefix: com.euedrc
+  deploymentTarget:
+    iOS: '15.0'
+configs:
+  Debug: debug
+  Release: release
+  FullDebug: debug
+  FullRelease: release
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    MARKETING_VERSION: '1.1.2'
+    CURRENT_PROJECT_VERSION: '1'
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: '1,2'
+  configs:
+    FullDebug:
+      KOTLIN_FRAMEWORK_BUILD_TYPE: Debug
+      SCM_IOS_DISTRIBUTION: full
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DEBUG SCM_FULL"
+    FullRelease:
+      KOTLIN_FRAMEWORK_BUILD_TYPE: Release
+      SCM_IOS_DISTRIBUTION: full
+configFiles:
+  Debug: Config/Local.xcconfig
+  Release: Config/Local.xcconfig
+  FullDebug: Config/Local.xcconfig
+  FullRelease: Config/Local.xcconfig
+targets:
+  SCMobiGlas:
+    type: application
+    platform: iOS
+    sources: [SCMobiGlas]
+    info:
+      path: Config/AppInfo.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CADisableMinimumFrameDurationOnPhone: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.euedrc.scmobiglas
+        'CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]': Config/Simulator.entitlements
+        'CODE_SIGN_IDENTITY[sdk=iphonesimulator*]': '-'
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        FRAMEWORK_SEARCH_PATHS: '$(inherited) $(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)'
+        OTHER_LDFLAGS: '$(inherited) -framework SCMobiGlasUI'
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: 'UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
+    preBuildScripts:
+      - name: Build Kotlin framework
+        script: |
+          "$SRCROOT/scripts/build-framework.sh"
+        basedOnDependencyAnalysis: false
+  SCMobiGlasUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [SCMobiGlasUITests]
+    dependencies:
+      - target: SCMobiGlas
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.euedrc.scmobiglas.uitests
+schemes:
+  SCMobiGlas:
+    build:
+      targets:
+        SCMobiGlas: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      debugEnabled: false
+      targets: [SCMobiGlasUITests]
+  SCMobiGlasFull:
+    build:
+      targets:
+        SCMobiGlas: all
+    run:
+      config: FullDebug
+    test:
+      config: FullDebug
+      debugEnabled: false
+      targets: [SCMobiGlasUITests]
+    profile:
+      config: FullRelease
+    archive:
+      config: FullRelease

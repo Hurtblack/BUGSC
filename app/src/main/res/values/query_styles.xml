@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="QueryModuleCard">
+        <item name="android:layout_width">0dp</item><item name="android:layout_height">match_parent</item><item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/query_module_bg</item><item name="android:clickable">true</item><item name="android:focusable">true</item>
+        <item name="android:gravity">center</item><item name="android:orientation">vertical</item><item name="android:padding">10dp</item>
+    </style>
+    <style name="QueryModuleCardPrimary" parent="QueryModuleCard"><item name="android:background">@drawable/query_module_primary_bg</item></style>
+    <style name="QueryModuleIcon"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item><item name="android:textColor">@color/sc_accent_dim</item><item name="android:textSize">30sp</item></style>
+    <style name="QueryModuleTitle"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item><item name="android:layout_marginTop">8dp</item><item name="android:gravity">center</item><item name="android:textColor">@color/sc_text</item><item name="android:textSize">15sp</item></style>
+    <style name="QueryModuleLine"><item name="android:layout_width">22dp</item><item name="android:layout_height">2dp</item><item name="android:layout_marginTop">10dp</item><item name="android:background">@color/sc_accent</item></style>
+    <style name="QueryDatabaseRow">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">66dp</item>
+        <item name="android:layout_marginBottom">6dp</item><item name="android:background">@drawable/query_result_bg</item>
+        <item name="android:clickable">true</item><item name="android:focusable">true</item><item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item><item name="android:paddingStart">12dp</item><item name="android:paddingEnd">10dp</item>
+    </style>
+    <style name="QueryDatabaseIcon"><item name="android:layout_width">38dp</item><item name="android:layout_height">38dp</item><item name="android:padding">4dp</item><item name="android:tint">@color/sc_text_mid</item></style>
+    <style name="QueryDatabaseCopy"><item name="android:layout_width">0dp</item><item name="android:layout_height">wrap_content</item><item name="android:layout_marginStart">10dp</item><item name="android:layout_weight">1</item><item name="android:orientation">vertical</item></style>
+    <style name="QueryDatabaseTitle"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item><item name="android:letterSpacing">0.05</item><item name="android:textColor">@color/sc_text</item><item name="android:textSize">16sp</item><item name="android:textStyle">bold</item></style>
+    <style name="QueryDatabaseSubtitle"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item><item name="android:layout_marginTop">3dp</item><item name="android:maxLines">1</item><item name="android:textColor">@color/sc_text_mid</item><item name="android:textSize">10sp</item></style>
+    <style name="QueryDatabaseTag"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">28dp</item><item name="android:background">@drawable/tag_bg</item><item name="android:fontFamily">monospace</item><item name="android:gravity">center</item><item name="android:minWidth">49dp</item><item name="android:paddingStart">6dp</item><item name="android:paddingEnd">6dp</item><item name="android:textColor">@color/sc_accent</item><item name="android:textSize">10sp</item></style>
+</resources>

@@ -1,253 +1,353 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/hud_screen_bg">
+    android:layout_height="match_parent">
 
-    <LinearLayout
+    <com.euedrc.bugsc.HudSpaceBackdropView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:text="配装改装 // BETA"
-            android:textColor="@color/sc_accent"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/tv_ship_name"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/card_bg"
-            android:padding="12dp"
-            android:textColor="@color/sc_text"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="1) 先选改装分类（武器/护盾/电源等）"
-            android:textColor="@color/sc_text_mid"
-            android:textSize="12sp" />
-
-        <Spinner
-            android:id="@+id/sp_category"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <TextView
-            android:id="@+id/tv_step_slot"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="2) 选择该分类下的槽位"
-            android:textColor="@color/sc_text_mid"
-            android:textSize="12sp" />
-
-        <Spinner
-            android:id="@+id/sp_slot"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="3) 选择可装组件（同类型同尺寸）"
-            android:textColor="@color/sc_text_mid"
-            android:textSize="12sp" />
-
-        <Spinner
-            android:id="@+id/sp_component"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+    <ScrollView
+        android:id="@+id/ship_loadout_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-            <Button
-                android:id="@+id/btn_add_slot"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="加入当前槽位配置" />
-            <Space
-                android:layout_width="8dp"
-                android:layout_height="1dp" />
-            <Button
-                android:id="@+id/btn_reset_default"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="恢复默认模板" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/panel_power"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/card_bg"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="150dp">
 
+            <!-- 页面标题：标题上方不放 kicker -->
             <TextView
+                style="@style/HudUiPageTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="电量分配面板（测试）"
-                android:textColor="@color/sc_accent"
-                android:textSize="11sp" />
+                android:text="飞船配装" />
 
-            <TextView
-                android:id="@+id/tv_power_head"
+            <!-- 船名与槽位选择 -->
+            <LinearLayout
+                style="@style/HudCard"
+                android:layout_marginTop="12dp">
+
+                <LinearLayout style="@style/HudGroupTitle">
+
+                    <TextView
+                        style="@style/HudGroupTitleText"
+                        android:text="配装槽位" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/HudShipSectionRows">
+
+                    <TextView
+                        android:id="@+id/tv_ship_name"
+                        style="@style/HudShipHeroTitle"
+                        android:layout_marginBottom="10dp"
+                        android:text="正在加载飞船配装…" />
+
+                    <TextView
+                        style="@style/HudShipFieldLabel"
+                        android:text="分类" />
+
+                    <LinearLayout style="@style/HudShipFieldCtl">
+
+                        <Spinner
+                            android:id="@+id/sp_category"
+                            style="@style/HudShipSpinnerField" />
+
+                        <ImageView
+                            style="@style/HudShipFieldChevron"
+                            android:contentDescription=""
+                            android:src="@drawable/hud_ship_ic_expand" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_step_slot"
+                        style="@style/HudShipFieldLabel"
+                        android:layout_marginTop="10dp"
+                        android:text="槽位" />
+
+                    <LinearLayout style="@style/HudShipFieldCtl">
+
+                        <Spinner
+                            android:id="@+id/sp_slot"
+                            style="@style/HudShipSpinnerField" />
+
+                        <ImageView
+                            style="@style/HudShipFieldChevron"
+                            android:contentDescription=""
+                            android:src="@drawable/hud_ship_ic_expand" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/HudShipFieldLabel"
+                        android:layout_marginTop="10dp"
+                        android:text="兼容组件" />
+
+                    <LinearLayout style="@style/HudShipFieldCtl">
+
+                        <Spinner
+                            android:id="@+id/sp_component"
+                            style="@style/HudShipSpinnerField" />
+
+                        <ImageView
+                            style="@style/HudShipFieldChevron"
+                            android:contentDescription=""
+                            android:src="@drawable/hud_ship_ic_expand" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_installed_component"
+                        style="@style/HudShipSummaryText"
+                        android:layout_marginTop="10dp"
+                        android:textColor="@color/hud_text_1"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="输出 0.0 · 已用 0.0 · 剩余 0 / 30 格"
-                android:textColor="@color/sc_text"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_add_slot"
+                    style="@style/HudShipBtnPrimarySm"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="安装到当前槽位" />
+
+                <Space
+                    android:layout_width="10dp"
+                    android:layout_height="1dp" />
+
+                <Button
+                    android:id="@+id/btn_reset_default"
+                    style="@style/HudShipBtnSm"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="恢复默认模板" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btn_remove_slot"
+                style="@style/HudShipBtnSm"
+                android:layout_width="match_parent"
+                android:layout_marginTop="8dp"
+                android:text="拆除当前槽位组件" />
+
+            <!-- 电力分配 -->
+            <LinearLayout
+                android:id="@+id/panel_power"
+                style="@style/HudCard"
+                android:layout_marginTop="10dp">
+
+                <LinearLayout style="@style/HudGroupTitle">
+
+                    <TextView
+                        style="@style/HudGroupTitleText"
+                        android:text="电量分配面板（测试）" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/HudShipSectionRows">
+
+                    <TextView
+                        android:id="@+id/tv_power_head"
+                        style="@style/HudShipSummaryText"
+                        android:textColor="@color/hud_text_1"
+                        android:text="输出 0.0 · 已用 0.0 · 剩余 0 / 30 格" />
+
+                    <ProgressBar
+                        android:id="@+id/pb_power_ratio"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        android:layout_marginTop="8dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressBackgroundTint="@null"
+                        android:progressDrawable="@drawable/hud_ui_slider_track"
+                        android:progressTint="@null" />
+
+                    <TextView
+                        android:id="@+id/tv_power_ratio"
+                        style="@style/HudShipNote"
+                        android:layout_marginTop="6dp"
+                        android:text="总耗电 0%" />
+
+                    <com.euedrc.bugsc.shipfit.PowerDistributionView
+                        android:id="@+id/power_grid"
+                        android:layout_width="match_parent"
+                        android:layout_height="150dp"
+                        android:layout_marginTop="8dp" />
+
+                    <TextView
+                        android:id="@+id/tv_power_groups"
+                        style="@style/HudShipNote"
+                        android:layout_marginTop="6dp"
+                        android:text="武器 0 | 护盾 0 | 量子 0 | 雷达 0 | 冷却 0" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 当前配置 -->
+            <LinearLayout
+                style="@style/HudCard"
+                android:layout_marginTop="10dp">
+
+                <LinearLayout style="@style/HudGroupTitle">
+
+                    <TextView
+                        style="@style/HudGroupTitleText"
+                        android:text="当前配置" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/HudShipSectionRows">
+
+                    <TextView
+                        android:id="@+id/tv_slot_summary"
+                        style="@style/HudShipSummaryText"
+                        android:text="当前配置：暂无组件" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 存档与配船码 -->
+            <LinearLayout
+                style="@style/HudCard"
+                android:layout_marginTop="10dp">
+
+                <LinearLayout style="@style/HudGroupTitle">
+
+                    <TextView
+                        style="@style/HudGroupTitleText"
+                        android:text="配装存档" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/HudShipSectionRows">
+
+                    <Button
+                        android:id="@+id/btn_save_fit"
+                        style="@style/HudShipBtnPrimary"
+                        android:layout_width="match_parent"
+                        android:text="保存当前配装" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btn_restore_fit"
+                            style="@style/HudShipBtnSm"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="恢复已保存配装" />
+
+                        <Space
+                            android:layout_width="10dp"
+                            android:layout_height="1dp" />
+
+                        <Button
+                            android:id="@+id/btn_clear_fit"
+                            style="@style/HudShipBtnDangerSm"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="清除已保存配装" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
+                    style="@style/HudShipHDivider"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginEnd="14dp" />
+
+                <LinearLayout style="@style/HudGroupTitle">
+
+                    <TextView
+                        style="@style/HudGroupTitleText"
+                        android:text="配船码" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/HudShipSectionRows">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btn_generate"
+                            style="@style/HudShipBtnSm"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="生成配船码" />
+
+                        <Space
+                            android:layout_width="10dp"
+                            android:layout_height="1dp" />
+
+                        <Button
+                            android:id="@+id/btn_decode"
+                            style="@style/HudShipBtnSm"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="导入配船码" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_generated_code"
+                        style="@style/HudShipSummaryText"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/hud_ui_field_bg"
+                        android:fontFamily="monospace"
+                        android:maxLines="5"
+                        android:padding="12dp"
+                        android:textColor="@color/hud_text_1"
+                        android:textIsSelectable="true"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btn_copy_code"
+                            style="@style/HudShipBtnSm"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="复制配船码" />
+
+                        <Space
+                            android:layout_width="10dp"
+                            android:layout_height="1dp" />
+
+                        <Button
+                            android:id="@+id/btn_paste_code"
+                            style="@style/HudShipBtnSm"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="粘贴" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_result"
+                style="@style/HudShipSummaryText"
+                android:layout_marginTop="10dp"
+                android:textColor="@color/hud_text_2"
                 android:textSize="13sp" />
-
-            <ProgressBar
-                android:id="@+id/pb_power_ratio"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:layout_marginTop="6dp"
-                android:max="100"
-                android:progress="0" />
-
-            <TextView
-                android:id="@+id/tv_power_ratio"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="总耗电 0%"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="12sp" />
-
-            <com.euedrc.bugsc.shipfit.PowerDistributionView
-                android:id="@+id/power_grid"
-                android:layout_width="match_parent"
-                android:layout_height="150dp"
-                android:layout_marginTop="8dp" />
-
-            <TextView
-                android:id="@+id/tv_power_groups"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="武器 0 | 护盾 0 | 量子 0 | 雷达 0 | 冷却 0"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="12sp" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/tv_slot_summary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/card_bg"
-            android:padding="12dp"
-            android:text="当前配置：暂无组件"
-            android:textColor="@color/sc_text_mid"
-            android:textSize="12sp" />
-
-        <!-- 内部状态载体：存 port=组件id，供加组件/生成码/解码/电量计算读写。
-             内容是内部 id 用户看不懂，故隐藏；逻辑仍照常读写此控件。 -->
-        <EditText
-            android:id="@+id/et_slots"
-            android:layout_width="match_parent"
-            android:layout_height="140dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/input_bg"
-            android:gravity="top|start"
-            android:hint="当前配船配置（高级模式可手改）"
-            android:inputType="textMultiLine"
-            android:padding="12dp"
-            android:textColor="@color/sc_text"
-            android:textColorHint="@color/sc_text_dim"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/btn_generate"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="生成配船码" />
-
-            <Space
-                android:layout_width="8dp"
-                android:layout_height="1dp" />
-
-            <Button
-                android:id="@+id/btn_decode"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="解析配船码" />
-        </LinearLayout>
-
-        <EditText
-            android:id="@+id/et_code"
-            android:layout_width="match_parent"
-            android:layout_height="120dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/input_bg"
-            android:gravity="top|start"
-            android:hint="BUGFIT:v1:..."
-            android:inputType="textMultiLine"
-            android:padding="12dp"
-            android:textColor="@color/sc_text"
-            android:textColorHint="@color/sc_text_dim" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/btn_copy_code"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="复制" />
-
-            <Space
-                android:layout_width="8dp"
-                android:layout_height="1dp" />
-
-            <Button
-                android:id="@+id/btn_paste_code"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="粘贴" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tv_result"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:textColor="@color/sc_text_mid"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-</ScrollView>
+    </ScrollView>
+</FrameLayout>

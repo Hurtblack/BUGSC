@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    id("org.jetbrains.kotlin.kapt")
     alias(libs.plugins.compose.compiler)
 }
 
@@ -14,8 +15,8 @@ android {
         applicationId = "com.euedrc.bugsc"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.0.4"
+        versionCode = 9
+        versionName = "1.1.3"
 
         val analyticsUrl = providers.gradleProperty("BUGSC_ANALYTICS_URL").orNull ?: ""
         buildConfigField("String", "ANALYTICS_URL", "\"$analyticsUrl\"")
@@ -39,7 +40,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -47,6 +49,19 @@ android {
             )
         }
     }
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("oss") {
+            dimension = "distribution"
+            applicationIdSuffix = ".oss"
+            versionNameSuffix = "-oss"
+        }
+        create("full") {
+            dimension = "distribution"
+        }
+    }
+    sourceSets.getByName("full").java.srcDir(rootProject.file(".private/full/java"))
+    sourceSets.maybeCreate("testFull").java.srcDir(rootProject.file(".private/full/tests"))
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -68,6 +83,9 @@ android {
 }
 
 dependencies {
+    implementation(project(":shared"))
+    implementation(project(":sharedUi"))
+    implementation(libs.ksoup.html)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
@@ -75,6 +93,11 @@ dependencies {
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.security.crypto)
+    implementation(libs.androidx.viewpager2)
+    implementation(libs.okhttp)
+    implementation(libs.androidx.room.runtime)
+    kapt(libs.androidx.room.compiler)
 
     // Compose (C 方案外壳 + 底部栏动效)
     implementation(libs.androidx.activity.compose)
@@ -91,4 +114,27 @@ dependencies {
     testImplementation("org.json:json:20231013")
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+}
+
+val verifyFullPrivateServices by tasks.registering {
+    group = "verification"
+    description = "Prevents publishing a full APK without its protected data-source adapters."
+    doLast {
+        val installer = rootProject.file(
+            ".private/full/java/com/euedrc/bugsc/privateimpl/PrivateDistributionServices.kt"
+        )
+        check(installer.isFile) {
+            "Full release requires $installer; protected SCM services would otherwise be disabled."
+        }
+        val source = installer.readText()
+        val requiredBindings = listOf("auth", "marketOrders", "transactions", "marketPublish", "shipOnline", "warehouse")
+        val missing = requiredBindings.filter { !source.contains("$it =") }
+        check(missing.isEmpty()) {
+            "Full release private service installer is missing bindings: ${missing.joinToString()}"
+        }
+    }
+}
+
+tasks.matching { it.name == "preFullReleaseBuild" }.configureEach {
+    dependsOn(verifyFullPrivateServices)
 }

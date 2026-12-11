@@ -31,4 +31,16 @@
     <color name="sc_danger_ink">#33FF4565</color>
     <color name="sc_purple">#C89BFF</color>
     <color name="sc_purple_ink">#33C89BFF</color>
+
+    <!-- 工具首页改版：文字三级、描边与强调（仅本页样式使用，正文对比度 ≥4.5:1） -->
+    <color name="hud_text_1">#E9F2F7</color>
+    <color name="hud_text_2">#9DB2C0</color>
+    <color name="hud_text_3">#6F8799</color>
+    <color name="hud_line">#1F94C4E0</color>
+    <color name="hud_cyan_2">#5DE7FF</color>
+    <color name="hud_amber">#FF9A3C</color>
+    <color name="hud_red">#FF5C74</color>
+    <color name="hud_pill_green_text">#6FE8A0</color>
+    <color name="hud_pill_amber_text">#FFB067</color>
+    <color name="hud_pill_red_text">#FF8A9A</color>
 </resources>

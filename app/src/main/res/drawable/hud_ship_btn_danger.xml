@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 危险操作：红色描边 + 淡红底 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#26FF5C74" />
+            <corners android:radius="14dp" />
+            <stroke android:width="1dp" android:color="#66FF5C74" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/hud_ui_btn_danger" />
+</selector>

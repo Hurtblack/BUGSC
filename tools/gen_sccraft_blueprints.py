@@ -18,6 +18,7 @@ import sys
 import time
 import urllib.request
 import urllib.error
+import http.client
 import argparse
 
 BASE = "https://sc-craft.tools/api"
@@ -28,13 +29,22 @@ HEADERS = {
 CTX = ssl.create_default_context()
 CTX.check_hostname = False
 CTX.verify_mode = ssl.CERT_NONE
+RETRY = 4
 
 
 def get_json(path):
     url = BASE + path
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=20, context=CTX) as resp:
-        return json.loads(resp.read())
+    last_error = None
+    for attempt in range(RETRY):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=20, context=CTX) as resp:
+                return json.loads(resp.read())
+        except (OSError, urllib.error.URLError, http.client.IncompleteRead) as error:
+            last_error = error
+            if attempt + 1 < RETRY:
+                time.sleep(1.5 * (attempt + 1))
+    raise last_error
 
 
 def fetch_all_blueprints():

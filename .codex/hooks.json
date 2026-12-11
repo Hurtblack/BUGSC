@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "script_path=\"$(git rev-parse --show-toplevel)/.codex/hooks/requirements_audit_stop.py\"; if [ -f \"$script_path\" ]; then python3 \"$script_path\" --mark-code-change; fi",
+            "timeout": 10,
+            "statusMessage": "Recording requirements audit scope"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "script_path=\"$(git rev-parse --show-toplevel)/.codex/hooks/requirements_audit_stop.py\"; if [ -f \"$script_path\" ]; then python3 \"$script_path\"; fi",
+            "timeout": 10,
+            "statusMessage": "Checking requirements impact"
+          }
+        ]
+      }
+    ]
+  }
+}

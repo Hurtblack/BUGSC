@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  市场列表 / 订单详情 / 行政机库计时器改版样式。
+  只在 hud_mkt_* 资源内新增，不改动 hud_ui_styles.xml、hud_tools_styles.xml、colors.xml 或既有 drawable。
+  设计 token 与 design-preview/css/app.css + detail.css 对应：
+  面 = 内描边 + 顶边受光（不叠投影）；青 = 结构与交互；等宽字体只用于价格、数量、金额、倒计时。
+-->
+<resources>
+
+    <!-- ============ 二级页标题 ============ -->
+    <style name="HudMktPageTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">12dp</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- ============ 分段控件（出售 / 求购） ============ -->
+    <style name="HudMktSeg">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/hud_mkt_seg_bg</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:padding">3dp</item>
+    </style>
+
+    <style name="HudMktSegItem">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/hud_mkt_seg_item_bg</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="HudMktSegItemOn" parent="HudMktSegItem">
+        <item name="android:background">@drawable/hud_mkt_seg_on_bg</item>
+        <item name="android:textColor">@color/sc_ink</item>
+    </style>
+
+    <style name="HudMktDot">
+        <item name="android:layout_width">7dp</item>
+        <item name="android:layout_height">7dp</item>
+        <item name="android:layout_marginEnd">6dp</item>
+    </style>
+
+    <!-- ============ 订单详情 Hero ============ -->
+    <style name="HudMktHeroThumb">
+        <item name="android:layout_width">64dp</item>
+        <item name="android:layout_height">64dp</item>
+        <item name="android:background">@drawable/hud_ui_thumb_bg</item>
+        <item name="android:scaleType">centerCrop</item>
+    </style>
+
+    <style name="HudMktOrderName">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="HudMktOrderPrice">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:letterSpacing">-0.03</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">26sp</item>
+    </style>
+
+    <style name="HudMktOrderPriceUnit">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="HudMktOrderStock">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="HudMktSellerAv">
+        <item name="android:layout_width">32dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:background">@drawable/hud_mkt_avatar_bg</item>
+        <item name="android:scaleType">centerCrop</item>
+    </style>
+
+    <style name="HudMktSellerName">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="HudMktSellerSub">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="HudMktCreditKey">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="HudMktCreditVal">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="HudMktRemark">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- ============ 冻结预览面板 ============ -->
+    <style name="HudMktSheetSub">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- ============ 紧凑文字按钮（复用 CompactActionButton 的显式内容盒约束） ============ -->
+    <style name="HudMktCompactButton" parent="CompactActionButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:background">@drawable/hud_ui_btn_secondary</item>
+        <item name="android:minWidth">56dp</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="autoSizeMaxTextSize">14sp</item>
+    </style>
+
+    <style name="HudMktPrimaryCompactButton" parent="HudMktCompactButton">
+        <item name="android:background">@drawable/hud_ui_btn_primary</item>
+        <item name="android:textColor">@color/sc_ink</item>
+    </style>
+
+    <style name="HudMktMiniButton" parent="CompactActionButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:background">@drawable/hud_mkt_mini_btn_bg</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:textColor">@color/hud_mkt_mini_btn_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="HudMktLinkButton" parent="CompactActionButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@null</item>
+        <item name="android:minHeight">32dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:textColor">@color/sc_accent</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="HudMktFabButton" parent="CompactActionButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/hud_ui_fab_bg</item>
+        <item name="android:elevation">6dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:textColor">@color/sc_ink</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="autoSizeMaxTextSize">15sp</item>
+    </style>
+
+    <!-- ============ 表单补充 ============ -->
+    <style name="HudMktFieldHint">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="HudMktWarn">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">14dp</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:layout_marginEnd">14dp</item>
+        <item name="android:textColor">@color/hud_amber</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="HudMktCaption">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- ============ 手动校准灯格 ============ -->
+    <style name="HudMktLampCell">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/hud_ui_cell_bg</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:paddingBottom">7dp</item>
+    </style>
+
+    <style name="HudMktLampBar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">8dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+    </style>
+
+    <style name="HudMktLampNum">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="HudMktLampName">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+</resources>

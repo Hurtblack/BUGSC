@@ -1,6 +1,5 @@
 package com.euedrc.bugsc.news
 
-import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -11,17 +10,6 @@ import java.net.URL
 class NewsClient(
     private val postBody: (String, String) -> String = Companion::httpPostJson,
 ) {
-
-    data class NewsItem(
-        val title: String,
-        val tag: String,
-        val author: String,
-        val summary: String,
-        val thumbnailUrl: String?,
-        val link: String,
-        val pubDate: String,
-        val postId: String,
-    )
 
     data class PageInfo(
         val total: Int,
@@ -51,33 +39,7 @@ class NewsClient(
         private const val PAGE_INFO_API_URL = "https://news.citizenwiki.cn/v2/api/page_size"
         private const val DEFAULT_MESSAGE_TYPE = "新闻"
 
-        fun parseNewsList(json: String): List<NewsItem> {
-            val arr = JSONArray(json)
-            return buildList {
-                for (i in 0 until arr.length()) {
-                    val obj = arr.optJSONObject(i) ?: continue
-                    val link = obj.optString("link").trim()
-                    val title = obj.optString("title").trim()
-                    if (title.isBlank() || link.isBlank()) continue
-                    val description = obj.optString("description").trim()
-                    val detailed = jsonArrayToList(obj.optJSONArray("detailedDescription"))
-                    val summary = obj.optString("description").trim().takeIf { it.isNotBlank() }
-                        ?: summaryFromHtml(detailed.joinToString("\n"))
-                    add(
-                        NewsItem(
-                            title = title,
-                            tag = obj.optString("tag").trim(),
-                            author = obj.optString("author").trim(),
-                            summary = summary,
-                            thumbnailUrl = extractThumbnailUrl(description, detailed),
-                            link = link,
-                            pubDate = obj.optString("pubDate").trim(),
-                            postId = obj.optString("postId").trim(),
-                        )
-                    )
-                }
-            }
-        }
+        fun parseNewsList(json: String): List<NewsItem> = NewsProtocol.parsePage(json)
 
         fun parsePageInfo(json: String): PageInfo {
             val obj = JSONObject(json)
@@ -87,54 +49,10 @@ class NewsClient(
             )
         }
 
-        fun summaryFromHtml(html: String): String {
-            return html
-                .replace(Regex("<img\\b[^>]*>"), " ")
-                .replace(Regex("<iframe\\b[^>]*>.*?</iframe>", RegexOption.IGNORE_CASE), " ")
-                .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
-                .replace(Regex("</?(h1|h2|h3|p|div|li|ul|ol)[^>]*>", RegexOption.IGNORE_CASE), " ")
-                .replace(Regex("<[^>]+>"), " ")
-                .replace("&nbsp;", " ")
-                .replace("&quot;", "\"")
-                .replace("&amp;", "&")
-                .replace(Regex("\\s+"), " ")
-                .replace(" . ", " ")
-                .trim()
-        }
+        fun summaryFromHtml(html: String): String = NewsProtocol.summaryFromHtml(html)
 
-        fun extractThumbnailUrl(description: String, detailedDescription: List<String>): String? {
-            return extractFirstImageUrl(description)
-                ?: detailedDescription.firstNotNullOfOrNull { extractFirstImageUrl(it) }
-        }
-
-        private fun extractFirstImageUrl(html: String): String? {
-            val match = Regex("""<img\b[^>]*src=["']([^"']+)["']""", RegexOption.IGNORE_CASE)
-                .find(html)
-                ?.groupValues
-                ?.getOrNull(1)
-                ?.trim()
-                ?: return null
-            return normalizeImageUrl(match)
-        }
-
-        private fun normalizeImageUrl(raw: String): String {
-            return when {
-                raw.startsWith("http://") || raw.startsWith("https://") -> raw
-                raw.startsWith("//") -> "https:$raw"
-                raw.startsWith("/") -> "https://news.citizenwiki.cn$raw"
-                else -> raw
-            }
-        }
-
-        private fun jsonArrayToList(arr: JSONArray?): List<String> {
-            if (arr == null) return emptyList()
-            return buildList {
-                for (i in 0 until arr.length()) {
-                    val part = arr.optString(i).trim()
-                    if (part.isNotBlank()) add(part)
-                }
-            }
-        }
+        fun extractImageUrls(description: String, detailedDescription: List<String>): List<String> =
+            NewsProtocol.extractImageUrls(description, detailedDescription)
 
         private fun httpPostJson(url: String, body: String): String {
             val conn = URL(url).openConnection() as HttpURLConnection
@@ -155,5 +73,6 @@ class NewsClient(
                 conn.disconnect()
             }
         }
+
     }
 }

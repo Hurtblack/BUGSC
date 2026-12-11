@@ -1,8 +1,10 @@
 package com.euedrc.bugsc.blueprint
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.json.JSONObject
 
 class MissionQuerySupportTest {
 
@@ -60,6 +62,52 @@ class MissionQuerySupportTest {
         assertTrue(mission.matchesMissionQuery(query = "猎头", selectedSystem = "__all__", selectedFaction = "__all__"))
     }
 
+    @Test
+    fun `special filters distinguish illegal and lawful missions`() {
+        val lawful = sampleMission(titleCn = "合法赏金", illegal = false)
+        val illegal = sampleMission(titleCn = "非法回收", illegal = true)
+
+        assertTrue(lawful.matchesMissionQuery("", "__all__", "__all__", MissionSpecialFilter.LAWFUL))
+        assertTrue(illegal.matchesMissionQuery("", "__all__", "__all__", MissionSpecialFilter.ILLEGAL))
+        assertFalse(illegal.matchesMissionQuery("", "__all__", "__all__", MissionSpecialFilter.LAWFUL))
+    }
+
+    @Test
+    fun `prerequisites expose crime tags and readable location names without leaking raw json`() {
+        val prerequisites = MissionPrerequisites.fromJson(
+            JSONObject(
+                """
+                {
+                  "crimeStat":{"min":0,"max":2,"includeWhenSharing":false},
+                  "completedContractTags":{"tags":["tag-a"],"excludedTags":["tag-b"]},
+                  "locationProperty":{"resolvedLocations":[
+                    {"name":"Hurston","system":"Stanton"},
+                    {"name":"Aberdeen","planet":"Hurston"}
+                  ]}
+                }
+                """.trimIndent()
+            )
+        )
+
+        assertEquals(0, prerequisites.crimeStatMin)
+        assertEquals(2, prerequisites.crimeStatMax)
+        assertEquals(listOf("tag-a"), prerequisites.requiredContractTags)
+        assertEquals(listOf("tag-b"), prerequisites.excludedContractTags)
+        assertEquals(listOf("Hurston", "Stanton", "Aberdeen"), prerequisites.locationNames)
+    }
+
+    @Test
+    fun `shared query accepts lightweight indexed summaries without full locations`() {
+        val summary = sampleMission(titleCn = "摘要", systems = listOf("Pyro", "Pyro"))
+            .copy(locations = emptyList(), destinations = emptyList(), indexedSearchTokens = "Indexed Last Landings", rewardUec = 12)
+        val richer = sampleMission(titleCn = "另一任务", systems = listOf("Stanton"))
+            .copy(indexedSearchTokens = "Indexed Last Landings", rewardUec = 9007199254740993L)
+        assertEquals(listOf("Pyro", "Stanton"), MissionQuery.systems(listOf(summary, richer)))
+        assertEquals(listOf("猎头帮"), MissionQuery.factions(listOf(summary, richer)))
+        assertEquals(listOf(9007199254740993L, 12L), MissionQuery.search(listOf(summary, richer), " last LANDINGS ").map { it.rewardUec })
+        assertEquals(listOf(summary), MissionQuery.search(listOf(summary, richer), "LAST LANDINGS", "Pyro", "猎头帮", MissionSpecialFilter.LAWFUL))
+    }
+
     private fun sampleMission(
         title: String? = null,
         titleCn: String? = null,
@@ -68,6 +116,7 @@ class MissionQuerySupportTest {
         systems: List<String> = listOf("Pyro"),
         locations: List<MissionLocation> = emptyList(),
         destinations: List<MissionLocation> = emptyList(),
+        illegal: Boolean? = false,
     ) = RewardMission(
         guid = "m1",
         debugName = "debug",
@@ -81,10 +130,10 @@ class MissionQuerySupportTest {
         factionName = factionName,
         factionNameCn = factionNameCn,
         canBeShared = true,
-        illegal = false,
+        illegal = illegal,
         onceOnly = false,
         isCombat = true,
-        timeToComplete = 10,
+        timeToComplete = 10.0,
         rewardUec = 48250,
         buyIn = null,
         minStanding = null,

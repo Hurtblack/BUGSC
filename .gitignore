@@ -25,6 +25,10 @@ tools/.cache/
 *.keystore
 keystore.properties
 docs/superpowers/plans/
+.superpowers/
+.worktrees/
+private-full-source/
+.private/
 
 # Cloudflare 部署相关一律不入库（wrangler 凭据/日志含 OAuth token）
 cloudflare/
@@ -33,6 +37,17 @@ cloudflare/
 .kotlin/
 *.swp
 
-# 本地工具与内部文档，不上传（用户要求）
-.codex/
+# 本地工具与内部文档默认不上传；仅共享项目 requirements audit Hook。
+.codex/*
+!.codex/hooks.json
+!.codex/ai-project-workflow.json
+!.codex/hooks/
+.codex/hooks/*
+!.codex/hooks/requirements_audit_stop.py
 docs/cloudflare-analytics.md
+
+# iOS local signing and Xcode user state
+iosApp/Config/Signing.xcconfig
+**/xcuserdata/
+iosApp/build/
+iosApp/Config/Build.local.xcconfig

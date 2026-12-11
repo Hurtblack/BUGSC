@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingVertical="7dp">
+
+    <TextView
+        android:id="@+id/tv_detail_row_label"
+        android:layout_width="88dp"
+        android:layout_height="wrap_content"
+        android:textColor="@color/sc_text_mid"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/tv_detail_row_value"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="@color/sc_text"
+        android:textSize="13sp" />
+</LinearLayout>

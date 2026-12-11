@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  资讯行：缩略图在左、文字在右；标题完整换行，便于区分相近条目与版本号。
+  摘要只出现在阅读器里。文字与测量值之外不使用等宽字体。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/HudHomeNewsRow">
+
+    <FrameLayout
+        android:id="@+id/news_media"
+        style="@style/HudHomeNewsMedia" />
+
+    <LinearLayout
+        android:id="@+id/news_main"
+        style="@style/HudHomeNewsMain">
+
+        <TextView
+            android:id="@+id/news_title"
+            style="@style/HudHomeNewsTitle" />
+
+        <LinearLayout
+            android:id="@+id/news_by_row"
+            style="@style/HudHomeNewsByRow">
+
+            <TextView
+                android:id="@+id/news_by"
+                style="@style/HudHomeNewsBy" />
+
+            <TextView
+                android:id="@+id/news_tag"
+                style="@style/HudHomeNewsTag" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

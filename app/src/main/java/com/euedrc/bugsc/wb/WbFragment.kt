@@ -1,26 +1,28 @@
 package com.euedrc.bugsc.wb
 
+import android.content.Context
 import android.content.Intent
-import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
-import android.text.format.DateUtils
-import android.util.TypedValue
-import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
-import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
-import com.euedrc.bugsc.ImageLoader
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.euedrc.bugsc.R
 import com.euedrc.bugsc.analytics.AnalyticsTracker
+import com.euedrc.bugsc.databinding.FragmentWbBinding
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -28,175 +30,126 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
-/** 每日 WB（官网 warbond 限时折扣船）列表页。 */
-class WbFragment : Fragment() {
+class WbSearchState : ViewModel() {
+    var query = ""
+}
 
-    private lateinit var repo: WbRepository
-    private lateinit var btnSync: Button
-    private lateinit var tvUpdated: TextView
-    private lateinit var tvStatus: TextView
-    private lateinit var container: LinearLayout
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?,
-    ): View = inflater.inflate(R.layout.fragment_wb, container, false)
+class WbFragment : Fragment(R.layout.fragment_wb) {
+    private val searchState: WbSearchState by activityViewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        AnalyticsTracker.get(requireContext()).trackPageView("daily_wb")
-        repo = WbRepository(requireContext())
-        btnSync = view.findViewById(R.id.btn_wb_sync)
-        tvUpdated = view.findViewById(R.id.tv_wb_updated)
-        tvStatus = view.findViewById(R.id.tv_wb_status)
-        container = view.findViewById(R.id.container_wb_list)
-
-        btnSync.setOnClickListener { sync() }
-        render()
-    }
-
-    /** 从本地（缓存>assets）读取并渲染列表。 */
-    private fun render() {
-        val items = repo.loadWbItems()
-        tvUpdated.text = formatUpdated(repo.generatedAt())
-        container.removeAllViews()
-        if (items.isEmpty()) {
-            showStatus("暂无数据，点「同步」拉取")
-            return
+        val ui = FragmentWbBinding.bind(view)
+        ViewCompat.setOnApplyWindowInsetsListener(view) { target, insets ->
+            target.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom)
+            insets
         }
-        tvStatus.visibility = View.GONE
-        for (item in items) container.addView(buildItemView(item))
-    }
+        val repo = WbRepository(requireContext())
+        val adapter = WbOfferAdapter(this, onUpgrade = {
+            open("ship_upgrades", "https://robertsspaceindustries.com/en/pledge/ship-upgrades")
+        }, onDetail = { open("ship_detail", it) })
+        ui.wbOffers.layoutManager = LinearLayoutManager(requireContext())
+        ui.wbOffers.adapter = adapter
+        var snapshot: WbSnapshot? = null
+        var readingLocal = true
 
-    /** 同步：禁用按钮 → IO 拉远程 → 刷新 → toast。 */
-    private fun sync() {
-        AnalyticsTracker.get(requireContext()).trackFeatureClick("daily_wb", "refresh")
-        btnSync.isEnabled = false
-        btnSync.text = "同步中"
-        viewLifecycleOwner.lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) { runCatching { repo.refreshFromRemote() } }
-            btnSync.isEnabled = true
-            btnSync.text = "同步"
-            result.onSuccess { updated ->
-                render()
-                toast(if (updated) "已更新最新折扣船" else "已是最新")
-            }.onFailure {
-                toast("同步失败：${it.message ?: "网络错误"}")
+        fun render() {
+            val query = searchState.query.trim()
+            val current = snapshot
+            val items = current?.catalog?.items.orEmpty()
+            val matches = if (query.isEmpty()) items else items.filter {
+                it.nameEn.contains(query, ignoreCase = true) || it.nameZh?.contains(query, ignoreCase = true) == true
+            }
+            adapter.submitList(matches)
+            ui.tvWbUpdated.text = current?.let {
+                listOf(it.source.label, formatTime(it.catalog.generatedAt)).filter(String::isNotBlank).joinToString(" · ")
+            }
+            ui.wbCount.text = when {
+                current == null -> ""
+                query.isEmpty() -> "${items.size} 艘"
+                else -> "${matches.size} / ${items.size} 艘"
+            }
+            ui.wbEmpty.isVisible = matches.isEmpty()
+            ui.wbEmpty.text = when {
+                readingLocal -> "正在读取 WB 快照…"
+                current == null -> "暂无可用快照"
+                items.isEmpty() -> "当前没有 WB 折扣船"
+                else -> "没有匹配的折扣船"
             }
         }
-    }
 
-    private fun buildItemView(item: WbRepository.WbItem): View {
-        val ctx = requireContext()
-        val card = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = ContextCompat.getDrawable(ctx, R.drawable.card_bg)
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            isClickable = true
-            isFocusable = true
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { bottomMargin = dp(10) }
-            item.url?.let { url ->
-                setOnClickListener {
-                    runCatching {
-                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                    }.onFailure { toast("无法打开链接") }
+        fun sync(manual: Boolean) {
+            AnalyticsTracker.get(requireContext()).trackFeatureClick("daily_wb", "refresh")
+            ui.btnWbSync.isEnabled = false
+            ui.btnWbSync.text = "刷新中"
+            ui.tvWbStatus.isVisible = false
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    val result = withContext(Dispatchers.IO) { repo.refreshSnapshot() }
+                    snapshot = result.snapshot
+                    render()
+                    if (!result.updated) {
+                        ui.tvWbStatus.text = "远端快照较旧，已保留当前数据"
+                        ui.tvWbStatus.isVisible = true
+                    } else if (manual) {
+                        toast("已更新最新折扣船")
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    ui.tvWbStatus.text = if (snapshot == null) "刷新失败，可点实时刷新重试" else "刷新失败，保留上次数据 · 可重试"
+                    ui.tvWbStatus.isVisible = true
                 }
+                ui.btnWbSync.text = "实时刷新"
+                ui.btnWbSync.isEnabled = true
             }
         }
 
-        // 缩略图
-        val thumb = ImageView(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(96), dp(54)).apply { marginEnd = dp(12) }
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            setBackgroundColor(ContextCompat.getColor(ctx, R.color.sc_bg_deep))
+        ui.wbBack.setOnClickListener { findNavController().navigateUp() }
+        ui.wbSearch.setText(searchState.query)
+        ui.wbSearch.doAfterTextChanged {
+            searchState.query = it.toString()
+            render()
         }
-        card.addView(thumb)
-        ImageLoader.load(
-            fragment = this,
-            imageView = thumb,
-            url = item.thumbnail,
-            headers = mapOf("Referer" to "https://robertsspaceindustries.com/"),
-        )
-
-        // 文字列
-        val col = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        ui.wbSearch.setOnEditorActionListener { field, action, _ ->
+            if (action != EditorInfo.IME_ACTION_SEARCH) return@setOnEditorActionListener false
+            val keyboard = field.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            keyboard.hideSoftInputFromWindow(field.windowToken, 0)
+            field.clearFocus()
+            true
         }
-        col.addView(TextView(ctx).apply {
-            text = item.displayName
-            setTextColor(ContextCompat.getColor(ctx, R.color.sc_text))
-            textSize = 16f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        })
-
-        // 价格行：WB 优惠价（高亮）+ 原价（删除线、灰）
-        val priceRow = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(6) }
-            layoutParams = lp
+        ui.btnWbSync.setOnClickListener { sync(manual = true) }
+        ui.btnWbSync.isEnabled = false
+        render()
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                snapshot = withContext(Dispatchers.IO) { repo.loadSnapshot() }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                ui.tvWbStatus.text = "读取快照失败，可点实时刷新重试"
+                ui.tvWbStatus.isVisible = true
+            }
+            readingLocal = false
+            render()
+            if (snapshot != null) sync(manual = false) else ui.btnWbSync.isEnabled = true
         }
-        item.warbondPrice?.let { wb ->
-            priceRow.addView(TextView(ctx).apply {
-                text = "WB ${money(item.currency, wb)}"
-                setTextColor(ContextCompat.getColor(ctx, R.color.sc_ok))
-                textSize = 15f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-            })
-        }
-        item.standardPrice?.let { std ->
-            priceRow.addView(TextView(ctx).apply {
-                text = money(item.currency, std)
-                setTextColor(ContextCompat.getColor(ctx, R.color.sc_text_dim))
-                textSize = 12f
-                paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { marginStart = dp(8) }
-            })
-        }
-        col.addView(priceRow)
-        card.addView(col)
-        return card
     }
 
-    private fun showStatus(msg: String) {
-        tvStatus.text = msg
-        tvStatus.visibility = View.VISIBLE
+    private fun open(action: String, url: String) {
+        AnalyticsTracker.get(requireContext()).trackFeatureClick("daily_wb", action)
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+            .onFailure { toast("无法打开链接，请重试") }
     }
 
-    private fun toast(msg: String) =
-        Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+    private fun toast(message: String) =
+        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
 
-    private fun money(currency: String, amount: Double): String {
-        val n = if (amount % 1.0 == 0.0) amount.toLong().toString() else amount.toString()
-        val sym = if (currency == "USD") "$" else ""
-        return "$sym$n"
+    private fun formatTime(iso: String): String {
+        if (iso.isBlank()) return ""
+        val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+        parser.timeZone = TimeZone.getTimeZone("UTC")
+        val date = runCatching { parser.parse(iso) }.getOrNull() ?: return iso
+        return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(date)
     }
-
-    /** generatedAt(UTC ISO) → 「更新于 x 前」相对时间；解析失败回退原串。 */
-    private fun formatUpdated(iso: String?): String {
-        if (iso.isNullOrBlank()) return "—"
-        val ts = runCatching {
-            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
-                .apply { timeZone = TimeZone.getTimeZone("UTC") }
-                .parse(iso)?.time
-        }.getOrNull() ?: return "更新于 $iso"
-        val rel = DateUtils.getRelativeTimeSpanString(
-            ts, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS,
-        )
-        return "更新于 $rel"
-    }
-
-    private fun dp(v: Int): Int = TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics,
-    ).toInt()
 }

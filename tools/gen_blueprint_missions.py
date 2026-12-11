@@ -33,6 +33,7 @@ Usage:
 Hot-update: same convention as other datasets (BlueprintDataRepository).
 """
 import argparse
+import concurrent.futures as futures
 import json
 import os
 import re
@@ -41,10 +42,11 @@ import sys
 import time
 import urllib.request
 
-BASE = "https://origin.flowcld.top/app-api"
+BASE = "https://flowcld.xyz/app-api"
 HEADERS = {"User-Agent": "Mozilla/5.0", "Accept": "application/json", "tenant-id": "1"}
 PAGE_SIZE = 100
 SLEEP = 0.12
+RETRY = 5
 
 _SSL = ssl.create_default_context()
 _SSL.check_hostname = False
@@ -76,9 +78,17 @@ def _clean_placeholders(s):
 
 
 def _get(url):
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=25, context=_SSL) as r:
-        return json.loads(r.read().decode("utf-8"))
+    last_error = None
+    for attempt in range(RETRY):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=30, context=_SSL) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as error:  # noqa: BLE001
+            last_error = error
+            if attempt + 1 < RETRY:
+                time.sleep(1.5 * (attempt + 1))
+    raise last_error
 
 
 def _parse_locations(raw):
@@ -110,8 +120,7 @@ def fetch_blueprints():
         url = f"{BASE}/product/blueprint/page?pageNo={page}&pageSize={PAGE_SIZE}&isReward=true"
         d = _get(url)
         if d.get("code") != 0:
-            print(f"  page {page} api error: {d.get('msg')}", file=sys.stderr)
-            break
+            raise RuntimeError(f"page {page} api error: {d.get('msg')}")
         items = (d.get("data") or {}).get("list") or []
         out.extend(items)
         if len(items) < PAGE_SIZE:
@@ -125,6 +134,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", type=int, required=True)
     ap.add_argument("--out-dir", default=None)
+    ap.add_argument("--workers", type=int, default=6)
     args = ap.parse_args()
 
     out_dir = args.out_dir or os.path.join(
@@ -160,15 +170,37 @@ def main():
     missions = {}
     blueprint_missions = {}
     n_with = 0
-    for i, it in enumerate(bps):
+    failures = []
+    detail_docs = [None] * len(bps)
+
+    def fetch_detail(index):
+        item = bps[index]
+        bid = item.get("id")
+        name = item.get("blueprintName")
+        if bid is None or not name:
+            return index, None
+        return index, _get(f"{BASE}/product/blueprint/reward-mission-details?id={bid}")
+
+    with futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        pending = {pool.submit(fetch_detail, i): i for i in range(len(bps))}
+        for completed, future in enumerate(futures.as_completed(pending), 1):
+            index = pending[future]
+            item = bps[index]
+            try:
+                _, detail_docs[index] = future.result()
+            except Exception as error:  # noqa: BLE001
+                name = item.get("blueprintName") or f"id={item.get('id')}"
+                print(f"  {name} error: {error}", file=sys.stderr)
+                failures.append(name)
+            if completed % 50 == 0 or completed == len(bps):
+                print(f"  fetched {completed}/{len(bps)}", file=sys.stderr)
+
+    for it, d in zip(bps, detail_docs):
         bid = it.get("id")
         name_en = it.get("blueprintName")
         if bid is None or not name_en:
             continue
-        try:
-            d = _get(f"{BASE}/product/blueprint/reward-mission-details?id={bid}")
-        except Exception as e:
-            print(f"  {name_en} ({bid}) error: {e}", file=sys.stderr)
+        if d is None:
             continue
         rows = d.get("data") or []
         if not rows:
@@ -196,9 +228,8 @@ def main():
             guids.append(guid)
         if guids:
             blueprint_missions[name_en] = guids
-        if (i + 1) % 50 == 0:
-            print(f"  ...{i + 1}/{len(bps)}", file=sys.stderr)
-        time.sleep(SLEEP)
+    if failures:
+        raise RuntimeError(f"Failed to fetch mission details for {len(failures)} blueprints")
 
     out = {
         "version": args.version,

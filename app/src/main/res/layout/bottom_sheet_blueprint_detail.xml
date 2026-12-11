@@ -1,167 +1,223 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 蓝图详情：Hero + 材料槽位 + 获取任务，属性结果吸底随滑块实时更新 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@color/sc_bg"
+    android:layout_height="match_parent"
+    android:background="@drawable/hud_ui_sheet_bg"
     android:orientation="vertical">
 
-    <!-- Drag handle -->
-    <View
-        android:layout_width="40dp"
-        android:layout_height="4dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="4dp"
-        android:background="@color/sc_line2" />
+    <View style="@style/HudSheetGrip" />
 
-    <ScrollView
+    <TextView
+        style="@style/HudSheetTitle"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="6dp"
+        android:text="蓝图详情" />
+
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:overScrollMode="never">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="16dp">
 
-            <!-- Header -->
-            <LinearLayout
+            <!-- 加载中 -->
+            <TextView
+                android:id="@+id/tv_loading"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginTop="32dp"
+                android:gravity="center"
+                android:text="加载中…"
+                android:textColor="@color/hud_text_3"
+                android:textSize="14sp" />
+
+            <!-- Hero：每屏只用一个，带四角角标 -->
+            <FrameLayout
+                android:id="@+id/bp_hero"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/hud_tools_card_bg"
+                android:visibility="gone">
+
+                <ImageView
+                    style="@style/HudTick"
+                    android:layout_gravity="top|start"
+                    android:layout_margin="6dp"
+                    android:contentDescription=""
+                    android:src="@drawable/hud_tools_tick_tl" />
+
+                <ImageView
+                    style="@style/HudTick"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="6dp"
+                    android:contentDescription=""
+                    android:src="@drawable/hud_tools_tick_tr" />
+
+                <ImageView
+                    style="@style/HudTick"
+                    android:layout_gravity="bottom|start"
+                    android:layout_margin="6dp"
+                    android:contentDescription=""
+                    android:src="@drawable/hud_tools_tick_bl" />
+
+                <ImageView
+                    style="@style/HudTick"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="6dp"
+                    android:contentDescription=""
+                    android:src="@drawable/hud_tools_tick_br" />
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:paddingStart="14dp"
+                    android:paddingTop="16dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp">
 
                     <TextView
                         android:id="@+id/tv_name_cn"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/sc_text"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
+                        style="@style/HudBpHeroName" />
 
                     <TextView
                         android:id="@+id/tv_name_en"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="monospace"
-                        android:textColor="@color/sc_text_dim"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="end">
+                        style="@style/HudBpHeroEn" />
 
                     <TextView
                         android:id="@+id/tv_category"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/tag_bg"
-                        android:fontFamily="monospace"
-                        android:paddingHorizontal="6dp"
-                        android:paddingVertical="3dp"
-                        android:textColor="@color/sc_accent"
-                        android:textSize="10sp" />
+                        style="@style/HudBpPath" />
+
+                    <LinearLayout
+                        style="@style/HudBpPillRow">
+
+                        <TextView
+                            android:id="@+id/tv_craft_time"
+                            style="@style/HudPillCyan"
+                            android:layout_marginEnd="6dp" />
+
+                        <TextView
+                            android:id="@+id/tv_slot_count"
+                            style="@style/HudPill"
+                            android:layout_marginEnd="6dp" />
+
+                        <TextView
+                            android:id="@+id/tv_tier"
+                            style="@style/HudPill" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- 材料槽位 -->
+            <LinearLayout
+                android:id="@+id/bp_slots_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                android:background="@drawable/hud_tools_card_bg"
+                android:orientation="vertical">
+
+                <LinearLayout style="@style/HudGroupTitle">
 
                     <TextView
-                        android:id="@+id/tv_craft_time"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/sc_text_mid"
-                        android:textSize="11sp" />
+                        style="@style/HudGroupTitleText"
+                        android:text="材料槽位" />
+
+                    <TextView
+                        android:id="@+id/tv_slots_note"
+                        style="@style/HudGroupNote"
+                        android:text="拖动滑块查看属性变化" />
                 </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/container_slots"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
             </LinearLayout>
 
-            <!-- Divider -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginVertical="12dp"
-                android:background="@color/sc_line" />
-
-            <!-- ── 材料槽位 & 品质调节 ── -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:fontFamily="monospace"
-                android:letterSpacing="0.15"
-                android:text="◆ 制作材料 / 品质调节"
-                android:textColor="@color/sc_text_dim"
-                android:textSize="10sp" />
-
+            <!-- 获取任务 -->
             <LinearLayout
-                android:id="@+id/container_slots"
+                android:id="@+id/bp_missions_group"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/card_bg"
-                android:orientation="vertical"
-                android:padding="12dp" />
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                android:background="@drawable/hud_tools_card_bg"
+                android:orientation="vertical">
 
-            <!-- ── 属性修正 ── -->
+                <LinearLayout style="@style/HudGroupTitle">
+
+                    <TextView
+                        android:id="@+id/tv_missions_label"
+                        style="@style/HudGroupTitleText"
+                        android:text="获取任务" />
+
+                    <TextView
+                        android:id="@+id/tv_missions_note"
+                        style="@style/HudGroupNote" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/container_missions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- 吸底结果条：随材料品质滑块实时更新 -->
+    <LinearLayout
+        android:id="@+id/bp_dock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/sc_bg"
+        android:visibility="gone"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="16dp">
+
+        <View style="@style/HudBarFade" />
+
+        <LinearLayout style="@style/HudDockInner">
+
+            <LinearLayout style="@style/HudDockHead">
+
+                <TextView
+                    style="@style/HudCaption"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="属性结果" />
+
+                <TextView
+                    style="@style/HudBpDockLive"
+                    android:text="随滑块实时更新" />
+            </LinearLayout>
+
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="8dp"
-                android:fontFamily="monospace"
-                android:letterSpacing="0.15"
-                android:text="◆ 品质影响属性"
-                android:textColor="@color/sc_text_dim"
-                android:textSize="10sp" />
+                android:id="@+id/tv_stats_hint"
+                style="@style/HudCaption"
+                android:layout_marginTop="6dp"
+                android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/container_stats"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/card_bg"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:id="@+id/tv_stats_hint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="拖动滑块查看属性变化"
-                    android:textColor="@color/sc_text_dim"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <!-- ── 获取任务 ── -->
-            <TextView
-                android:id="@+id/tv_missions_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="8dp"
-                android:fontFamily="monospace"
-                android:letterSpacing="0.15"
-                android:text="◆ 获取任务"
-                android:textColor="@color/sc_text_dim"
-                android:textSize="10sp"
-                android:visibility="gone" />
-
-            <LinearLayout
-                android:id="@+id/container_missions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/card_bg"
-                android:orientation="vertical"
-                android:padding="12dp"
-                android:visibility="gone" />
-
-            <View android:layout_width="0dp" android:layout_height="32dp" />
-
+                android:layout_marginTop="7dp"
+                android:orientation="vertical" />
         </LinearLayout>
-    </ScrollView>
+    </LinearLayout>
 </LinearLayout>

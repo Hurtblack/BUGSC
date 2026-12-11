@@ -6,6 +6,10 @@
    See https://developer.android.com/about/versions/12/backup-restore
 -->
 <full-backup-content>
+    <exclude domain="database" path="local_catalog.db" />
+    <exclude domain="database" path="local_catalog.db-journal" />
+    <exclude domain="database" path="local_catalog.db-shm" />
+    <exclude domain="database" path="local_catalog.db-wal" />
     <!--
    <include domain="sharedpref" path="."/>
    <exclude domain="sharedpref" path="device.xml"/>

@@ -9,6 +9,14 @@ import org.junit.Test
 class ShipFitDisplayTest {
 
     @Test
+    fun normalizedOnlineComponentTypesRemainMappable() {
+        assertEquals("power_plant", ShipFitDisplay.mapErkulTypeToUexType("power_plant"))
+        assertEquals("shield_generator", ShipFitDisplay.mapErkulTypeToUexType("shield_generator"))
+        assertEquals("weapon_gun", ShipFitDisplay.mapErkulTypeToUexType("weapon_gun"))
+        assertEquals("missile_rack", ShipFitDisplay.mapErkulTypeToUexType("missile_rack"))
+    }
+
+    @Test
     fun categoryLabel_mapsKnownTypes() {
         assertEquals("电源", ShipFitDisplay.categoryLabel("power_plant"))
         assertEquals("采矿头", ShipFitDisplay.categoryLabel("mining_laser"))

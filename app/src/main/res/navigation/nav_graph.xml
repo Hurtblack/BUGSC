@@ -5,7 +5,7 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/ToolsFragment">
 
-    <!-- 底部栏四个顶层落地页 -->
+    <!-- 底部栏五个顶层落地页：工具 / 资讯 / 机库(RSI 机库库存) / 查询 / 个人信息 -->
     <fragment
         android:id="@+id/ToolsFragment"
         android:name="com.euedrc.bugsc.ToolsFragment"
@@ -43,7 +43,7 @@
         tools:layout="@layout/fragment_mining" />
 
     <fragment
-        android:id="@+id/BugListFragment"
+        android:id="@+id/LegacyBugListFragment"
         android:name="com.euedrc.bugsc.BugListFragment"
         android:label="Bug 列表"
         tools:layout="@layout/fragment_bug_list">
@@ -56,6 +56,8 @@
             android:id="@+id/action_BugListFragment_to_BugDetailFragment"
             app:destination="@id/BugDetailFragment" />
     </fragment>
+    <fragment android:id="@+id/BugListFragment" android:name="com.euedrc.bugsc.SharedBugFragment" android:label="BUG" />
+
 
     <fragment
         android:id="@+id/BugDetailFragment"
@@ -81,8 +83,35 @@
     <fragment
         android:id="@+id/InventoryFragment"
         android:name="com.euedrc.bugsc.InventoryFragment"
-        android:label="库存查看"
+        android:label="RSI 机库库存"
         tools:layout="@layout/fragment_inventory" />
+
+    <fragment
+        android:id="@+id/BuybackFragment"
+        android:name="com.euedrc.bugsc.BuybackFragment"
+        android:label="机库回购"
+        tools:layout="@layout/fragment_buyback" />
+
+    <fragment
+        android:id="@+id/RsiOfficialPageFragment"
+        android:name="com.euedrc.bugsc.RsiOfficialPageFragment"
+        android:label="RSI 官方页面"
+        tools:layout="@layout/fragment_rsi_official_page">
+        <argument
+            android:name="url"
+            app:argType="string"
+            android:defaultValue="https://robertsspaceindustries.com/en/account/pledges" />
+        <argument
+            android:name="title"
+            app:argType="string"
+            android:defaultValue="RSI 官方页面" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/WarehouseFragment"
+        android:name="com.euedrc.bugsc.warehouse.WarehouseFragment"
+        android:label="SCM 个人仓储"
+        tools:layout="@layout/fragment_warehouse" />
 
     <fragment
         android:id="@+id/HangarTimerFragment"
@@ -144,6 +173,12 @@
         tools:layout="@layout/fragment_wb" />
 
     <fragment
+        android:id="@+id/WbccuChainFragment"
+        android:name="com.euedrc.bugsc.wbccu.WbccuChainFragment"
+        android:label="WBCCU 链路"
+        tools:layout="@layout/fragment_wbccu_chain" />
+
+    <fragment
         android:id="@+id/MarketFragment"
         android:name="com.euedrc.bugsc.market.MarketFragment"
         android:label="SCM 市场"
@@ -157,6 +192,117 @@
         <argument
             android:name="orderNumber"
             app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/MarketOrderEditFragment"
+        android:name="com.euedrc.bugsc.market.publish.MarketOrderEditFragment"
+        android:label="创建挂单"
+        tools:layout="@layout/fragment_market_order_edit" />
+
+    <fragment
+        android:id="@+id/MyMarketOrdersFragment"
+        android:name="com.euedrc.bugsc.market.publish.MyMarketOrdersFragment"
+        android:label="我的挂单"
+        tools:layout="@layout/fragment_my_market_orders" />
+
+    <fragment
+        android:id="@+id/TransactionListFragment"
+        android:name="com.euedrc.bugsc.market.transaction.TransactionListFragment"
+        android:label="我的交易"
+        tools:layout="@layout/fragment_transaction_list" />
+
+    <fragment
+        android:id="@+id/TransactionDetailFragment"
+        android:name="com.euedrc.bugsc.market.transaction.TransactionDetailFragment"
+        android:label="交易详情"
+        tools:layout="@layout/fragment_transaction_detail">
+        <argument
+            android:name="transactionNumber"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/ChatFragment"
+        android:name="com.euedrc.bugsc.chat.ChatFragment"
+        android:label="聊天"
+        tools:layout="@layout/fragment_chat">
+        <argument
+            android:name="otherUserId"
+            app:argType="long"
+            android:defaultValue="0L" />
+        <argument
+            android:name="otherUserNickname"
+            app:argType="string"
+            android:defaultValue="" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/ChatConversationListFragment"
+        android:name="com.euedrc.bugsc.chat.ChatConversationListFragment"
+        android:label="消息"
+        tools:layout="@layout/fragment_chat_conversations" />
+
+    <fragment
+        android:id="@+id/AgentChatFragment"
+        android:name="com.euedrc.bugsc.agent.AgentChatFragment"
+        android:label="MobiGuide (AI助手)"
+        tools:layout="@layout/fragment_agent_chat" />
+
+    <fragment
+        android:id="@+id/AgentSettingsFragment"
+        android:name="com.euedrc.bugsc.agent.AgentSettingsFragment"
+        android:label="DeepSeek 设置"
+        tools:layout="@layout/fragment_agent_settings" />
+
+    <fragment
+        android:id="@+id/RsiLoginFragment"
+        android:name="com.euedrc.bugsc.RsiLoginFragment"
+        android:label="RSI 登录"
+        tools:layout="@layout/fragment_rsi_login">
+        <argument
+            android:name="returnDestId"
+            app:argType="integer"
+            android:defaultValue="0" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/ScmLoginFragment"
+        android:name="com.euedrc.bugsc.scm.ScmLoginFragment"
+        android:label="SCM 登录"
+        tools:layout="@layout/fragment_scm_login">
+        <argument
+            android:name="returnDestId"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <action
+            android:id="@+id/action_ScmLogin_to_ScmRegister"
+            app:destination="@id/ScmRegisterFragment" />
+        <action
+            android:id="@+id/action_ScmLogin_to_ScmPassword"
+            app:destination="@id/ScmPasswordFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/ScmRegisterFragment"
+        android:name="com.euedrc.bugsc.scm.ScmRegisterFragment"
+        android:label="SCM 注册"
+        tools:layout="@layout/fragment_scm_register">
+        <argument
+            android:name="returnDestId"
+            app:argType="integer"
+            android:defaultValue="0" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/ScmPasswordFragment"
+        android:name="com.euedrc.bugsc.scm.ScmPasswordFragment"
+        android:label="SCM 密码"
+        tools:layout="@layout/fragment_scm_password">
+        <argument
+            android:name="mode"
+            app:argType="string"
+            android:defaultValue="reset" />
     </fragment>
 
     <fragment

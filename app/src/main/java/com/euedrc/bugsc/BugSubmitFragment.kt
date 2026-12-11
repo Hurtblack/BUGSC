@@ -1,5 +1,6 @@
 package com.euedrc.bugsc
 
+import com.euedrc.bugsc.ui.hudSpinnerAdapter
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -7,13 +8,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import com.euedrc.bugsc.analytics.AnalyticsTracker
 import com.euedrc.bugsc.data.Bug
 import com.euedrc.bugsc.data.BugRepository
 import com.euedrc.bugsc.data.Hardware
@@ -59,16 +60,22 @@ class BugSubmitFragment : Fragment() {
         btnSubmitIc = view.findViewById(R.id.btn_submit_ic)
 
         setupSpinners()
-        btnSubmit.setOnClickListener { onSubmit() }
-        btnSubmitIc.setOnClickListener { onSubmitToIssueCouncil() }
+        btnSubmit.setOnClickListener {
+            track("submit_local")
+            onSubmit()
+        }
+        btnSubmitIc.setOnClickListener {
+            track("submit_issue_council")
+            onSubmitToIssueCouncil()
+        }
     }
 
     private fun setupSpinners() {
-        spinnerSeverity.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, SEVERITY_OPTIONS)
+        spinnerSeverity.adapter = hudSpinnerAdapter(requireContext(), SEVERITY_OPTIONS.toList())
         spinnerSeverity.setSelection(1) // medium by default
 
-        spinnerGpu.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, GPU_OPTIONS)
-        spinnerCpu.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, CPU_OPTIONS)
+        spinnerGpu.adapter = hudSpinnerAdapter(requireContext(), GPU_OPTIONS.toList())
+        spinnerCpu.adapter = hudSpinnerAdapter(requireContext(), CPU_OPTIONS.toList())
     }
 
     private fun onSubmit() {
@@ -95,42 +102,22 @@ class BugSubmitFragment : Fragment() {
     }
 
     private fun buildInputBug(): Bug? {
-        val title = etTitle.text.toString().trim()
-        val summary = etSummary.text.toString().trim()
-        val description = etDescription.text.toString().trim()
-        val notes = etNotes.text.toString().trim()
-
-        val steps = etSteps.text.toString()
-            .split("\n")
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-
-        val typeTags = etTypeTags.text.toString()
-            .split(Regex("[,，\\s]+"))
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-
-        if (title.isEmpty() || summary.isEmpty() || steps.isEmpty()) {
-            Toast.makeText(requireContext(), "标题、摘要、步骤至少一条为必填", Toast.LENGTH_SHORT).show()
-            return null
+        return try {
+            com.euedrc.bugsc.data.BugSubmission.build(
+                title = etTitle.text.toString(), summary = etSummary.text.toString(),
+                description = etDescription.text.toString(), notes = etNotes.text.toString(),
+                stepsText = etSteps.text.toString(), tagsText = etTypeTags.text.toString(),
+                severity = SEVERITY_OPTIONS[spinnerSeverity.selectedItemPosition],
+                gpu = GPU_OPTIONS[spinnerGpu.selectedItemPosition], cpu = CPU_OPTIONS[spinnerCpu.selectedItemPosition],
+                vramText = etVram.text.toString(), ramText = etRam.text.toString())
+        } catch (e: IllegalArgumentException) {
+            Toast.makeText(requireContext(), e.message, Toast.LENGTH_SHORT).show()
+            null
         }
+    }
 
-        return Bug(
-            id = "",
-            title = title,
-            summary = summary,
-            description = description,
-            notes = notes,
-            steps = steps,
-            typeTags = typeTags,
-            severity = SEVERITY_OPTIONS[spinnerSeverity.selectedItemPosition],
-            hardware = Hardware(
-                gpuVendors = listOf(GPU_OPTIONS[spinnerGpu.selectedItemPosition]),
-                vramMinGB = etVram.text.toString().toIntOrNull() ?: 0,
-                ramMinGB = etRam.text.toString().toIntOrNull() ?: 0,
-                cpuVendors = listOf(CPU_OPTIONS[spinnerCpu.selectedItemPosition])
-            )
-        )
+    private fun track(feature: String) {
+        AnalyticsTracker.get(requireContext()).trackFeatureClick("bug_submit", feature)
     }
 
     companion object {

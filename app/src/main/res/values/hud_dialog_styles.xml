@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Hud.Surfaces" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:colorAccent">@color/sc_accent</item>
+        <item name="android:colorControlActivated">@color/sc_accent</item>
+        <item name="materialAlertDialogTheme">@style/HudDialogTheme</item>
+        <item name="bottomSheetDialogTheme">@style/HudBottomSheetTheme</item>
+        <item name="spinnerStyle">@style/HudSpinner</item>
+        <item name="android:spinnerStyle">@style/HudSpinner</item>
+        <item name="autoCompleteTextViewStyle">@style/HudAutoComplete</item>
+        <item name="android:autoCompleteTextViewStyle">@style/HudAutoComplete</item>
+    </style>
+
+    <style name="HudDialogTheme" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/HudAlertPanel</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/HudAlertTitle</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/HudAlertBody</item>
+        <item name="buttonBarPositiveButtonStyle">@style/HudDialogPrimary</item>
+        <item name="buttonBarNegativeButtonStyle">@style/HudDialogSecondary</item>
+        <item name="buttonBarNeutralButtonStyle">@style/HudDialogSecondary</item>
+        <item name="colorControlActivated">@color/sc_accent</item>
+        <item name="colorControlNormal">@color/hud_text_2</item>
+    </style>
+    <style name="HudDialogTheme.Danger">
+        <item name="buttonBarPositiveButtonStyle">@style/HudDialogPrimary.Danger</item>
+    </style>
+    <style name="HudAlertPanel" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundTint">@color/sc_panel2</item>
+        <item name="shapeAppearance">@style/HudDialogShape</item>
+        <item name="multiChoiceItemLayout">@layout/hud_choice_multiple</item>
+        <item name="singleChoiceItemLayout">@layout/hud_choice_single</item>
+        <item name="listItemLayout">@layout/hud_option_row</item>
+    </style>
+    <style name="HudDialogShape" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerSize">16dp</item>
+    </style>
+    <style name="HudAlertTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="HudAlertBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+    </style>
+    <style name="HudDialogPrimary" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="backgroundTint">@color/hud_dialog_action_fill</item>
+        <item name="android:textColor">@color/hud_dialog_action_text</item>
+        <item name="cornerRadius">10dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingHorizontal">16dp</item>
+    </style>
+    <style name="HudDialogPrimary.Danger">
+        <item name="backgroundTint">@color/sc_danger_ink</item>
+        <item name="android:textColor">@color/hud_pill_red_text</item>
+    </style>
+    <style name="HudDialogSecondary" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">10dp</item>
+    </style>
+    <style name="HudOptionRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/hud_option_text</item>
+    </style>
+    <style name="HudBottomSheetTheme" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/HudBottomSheet</item>
+    </style>
+    <style name="HudBottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/sc_panel2</item>
+    </style>
+    <style name="HudSpinner" parent="Widget.AppCompat.Spinner">
+        <item name="android:popupBackground">@drawable/hud_popup_bg</item>
+    </style>
+    <style name="HudAutoComplete" parent="Widget.AppCompat.AutoCompleteTextView">
+        <item name="android:popupBackground">@drawable/hud_popup_bg</item>
+    </style>
+</resources>

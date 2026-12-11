@@ -1,60 +1,74 @@
 package com.euedrc.bugsc
 
+import com.euedrc.bugsc.ui.hudDialogForm
+import com.euedrc.bugsc.ui.hudDialogField
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.appcompat.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.graphics.Color
+import android.graphics.Typeface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.euedrc.bugsc.client.HangarCountdown
+import com.euedrc.bugsc.client.MobiTheme
+import com.euedrc.bugsc.timer.HangarTimerEngine.LightColor
+import com.euedrc.bugsc.timer.HangarTimerEngine.TimerState
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Base64
 import android.widget.EditText
 import android.provider.AlarmClock
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
-import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.euedrc.bugsc.analytics.AnalyticsTracker
-import org.json.JSONObject
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.net.HttpURLConnection
-import java.net.URL
+import com.euedrc.bugsc.timer.HangarTimerSession
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 class HangarTimerFragment : Fragment() {
 
-    private val lights = MutableList(5) { "red" }
+    private var countdown by mutableStateOf<TimerState?>(null)
     private var anchorLights = listOf("red", "red", "red", "red", "red")
     private var anchorAt: Long = 0
-    private var hasConfirmed = false
+    private var hasConfirmed by mutableStateOf(false)
     private var confirmedAt: Long = 0
 
     private val handler = Handler(Looper.getMainLooper())
     private var timerRunnable: Runnable? = null
+    private var timerResumed = false
 
+    private lateinit var session: HangarTimerSession
     private lateinit var prefs: SharedPreferences
-    private lateinit var tvPhase: TextView
-    private lateinit var tvHangarHint: TextView
-    private lateinit var tvCountdown: TextView
-    private lateinit var digitViews: List<TextView>
     private lateinit var tvHelper: TextView
     private lateinit var tvSyncInfo: TextView
-    private lateinit var tvTip: TextView
-    private lateinit var lightsContainer: LinearLayout
-    private lateinit var lightViews: List<FrameLayout>
     private lateinit var btnAlarm: Button
-    private lateinit var btnSync: Button
+    private lateinit var btnSync: View
     private lateinit var etCalibrationInput: EditText
     private lateinit var btnShareCal: Button
     private lateinit var btnApplyCal: Button
-    private lateinit var statusBanner: LinearLayout
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         return inflater.inflate(R.layout.fragment_hangar_timer, container, false)
@@ -62,34 +76,19 @@ class HangarTimerFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        AnalyticsTracker.get(requireContext()).trackPageView("hangar_timer")
         prefs = requireContext().getSharedPreferences("hangar_timer", Context.MODE_PRIVATE)
 
-        statusBanner = view.findViewById(R.id.status_banner)
-        tvPhase = view.findViewById(R.id.tv_phase)
-        tvHangarHint = view.findViewById(R.id.tv_hangar_hint)
-        tvCountdown = view.findViewById(R.id.tv_countdown)
-        digitViews = listOf(
-            view.findViewById(R.id.digit_0),
-            view.findViewById(R.id.digit_1),
-            view.findViewById(R.id.digit_2),
-            view.findViewById(R.id.digit_3),
-            view.findViewById(R.id.digit_4),
-            view.findViewById(R.id.digit_5)
-        )
+        view.findViewById<ComposeView>(R.id.hangar_countdown).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent { MobiTheme { countdown?.let { HangarCountdown(it, hasConfirmed) } } }
+        }
         tvHelper = view.findViewById(R.id.tv_helper)
         tvSyncInfo = view.findViewById(R.id.tv_sync_info)
-        tvTip = view.findViewById(R.id.tv_tip)
-        lightsContainer = view.findViewById(R.id.lights_row)
         btnAlarm = view.findViewById(R.id.btn_main)
         btnSync = view.findViewById(R.id.btn_sync)
         etCalibrationInput = view.findViewById(R.id.et_calibration_input)
         btnShareCal = view.findViewById(R.id.btn_share_cal)
         btnApplyCal = view.findViewById(R.id.btn_apply_cal)
-
-        lightViews = (0 until 5).map { i ->
-            lightsContainer.getChildAt(i) as FrameLayout
-        }
 
         btnAlarm.setOnClickListener {
             AnalyticsTracker.get(requireContext()).trackFeatureClick("hangar_timer", "set_alarm")
@@ -99,36 +98,68 @@ class HangarTimerFragment : Fragment() {
             AnalyticsTracker.get(requireContext()).trackFeatureClick("hangar_timer", "sync_remote")
             syncFromRemoteSources()
         }
-        btnShareCal.setOnClickListener { shareCalibration() }
-        btnApplyCal.setOnClickListener { applyCalibration() }
+        view.findViewById<View>(R.id.btn_back).setOnClickListener {
+            AnalyticsTracker.get(requireContext()).trackFeatureClick("hangar_timer", "back")
+            findNavController().popBackStack()
+        }
+        view.findViewById<View>(R.id.row_alarm_5).setOnClickListener {
+            AnalyticsTracker.get(requireContext()).trackFeatureClick("hangar_timer", "set_alarm")
+            setHangarAlarm(5)
+        }
+        view.findViewById<View>(R.id.row_alarm_30).setOnClickListener {
+            AnalyticsTracker.get(requireContext()).trackFeatureClick("hangar_timer", "set_alarm")
+            setHangarAlarm(30)
+        }
+        view.findViewById<View>(R.id.row_alarm_custom).setOnClickListener {
+            AnalyticsTracker.get(requireContext()).trackFeatureClick("hangar_timer", "set_alarm")
+            showCustomAlarmDialog()
+        }
+        btnShareCal.setOnClickListener {
+            AnalyticsTracker.get(requireContext()).trackFeatureClick("hangar_timer", "share_calibration")
+            shareCalibration()
+        }
+        btnApplyCal.setOnClickListener {
+            AnalyticsTracker.get(requireContext()).trackFeatureClick("hangar_timer", "apply_calibration")
+            applyCalibration()
+        }
 
-        loadAnchor()
+        val manual = view.findViewById<Button>(R.id.btn_manual)
+        manual.setOnClickListener { showManualCalibration() }
+        manual.isEnabled = false
+        session = HangarTimerSession(AndroidHangarTimerStore(prefs)) { System.currentTimeMillis() / 1000 }
+        val sessionForView = session
+        btnApplyCal.isEnabled = false
+        setSyncEnabled(false)
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) { sessionForView.load() }
+                setAnchor(sessionForView.anchor.lights.map { it.name.lowercase() }, sessionForView.anchor.anchorAtSeconds, sessionForView.confirmed)
+                btnApplyCal.isEnabled = true
+                manual.isEnabled = true
+                syncFromRemoteSources(showSuccessToast = false)
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) {
+                manual.isEnabled = true
+                tvSyncInfo.text = "读取校准失败，请重新进入重试"
+                MaterialAlertDialogBuilder(requireContext(), R.style.HudDialogTheme_Danger).setTitle("读取校准失败")
+                    .setMessage("原记录仍保留。可以重新进入重试，或设置灯序后显式保存覆盖原记录。")
+                    .setPositiveButton("重新校准（覆盖原记录）") { _, _ -> showManualCalibration() }
+                    .setNegativeButton("取消", null).show()
+            }
+        }
     }
 
     override fun onResume() {
         super.onResume()
+        timerResumed = true
+        refreshByNow()
         startTimer()
     }
 
     override fun onPause() {
+        timerResumed = false
         super.onPause()
         stopTimer()
-    }
-
-    private fun loadAnchor() {
-        val cachedLights = prefs.getString(KEY_LIGHTS, null)
-        val cachedAt = prefs.getLong(KEY_CONFIRMED_AT, 0)
-        val cachedVersion = prefs.getInt(KEY_RULE_VERSION, 0)
-
-        if (cachedLights != null && cachedAt > 0 && cachedVersion == RULE_VERSION) {
-            val parsed = cachedLights.split(",")
-            if (parsed.size == 5 && parsed.all { it in setOf("red", "green", "gray") }) {
-                setAnchor(parsed, cachedAt, true)
-                return
-            }
-        }
-
-        setAnchor(DEFAULT_LIGHTS, System.currentTimeMillis() / 1000, false)
     }
 
     private fun setAnchor(anchorLights: List<String>, anchorAt: Long, hasConfirmed: Boolean) {
@@ -143,18 +174,12 @@ class HangarTimerFragment : Fragment() {
         startTimer()
     }
 
-    private fun persistAnchor(lights: List<String>, at: Long) {
-        prefs.edit()
-            .putString(KEY_LIGHTS, lights.joinToString(","))
-            .putLong(KEY_CONFIRMED_AT, at)
-            .putInt(KEY_RULE_VERSION, RULE_VERSION)
-            .apply()
-    }
-
     private fun startTimer() {
         stopTimer()
+        if (!timerResumed || view == null) return
         val runnable = object : Runnable {
             override fun run() {
+                if (!timerResumed || view == null) return
                 refreshByNow()
                 handler.postDelayed(this, 1000)
             }
@@ -170,79 +195,116 @@ class HangarTimerFragment : Fragment() {
 
     private fun refreshByNow() {
         val now = System.currentTimeMillis() / 1000
-        val elapsed = maxOf(0, now - anchorAt)
-        val result = computeStateByElapsed(anchorLights, elapsed)
-        val phase = result.phase
-        val presentation = phasePresentation(phase)
-
-        for (i in 0 until 5) lights[i] = result.lights[i]
-        renderLights(lights, editable = false)
-
-        tvPhase.text = phaseLabel(phase)
-        tvHangarHint.text = presentation.text
-        statusBanner.setBackgroundColor(Color.parseColor(presentation.bgColor))
-        val durationText = formatDuration(result.remainingSeconds)
-        tvCountdown.text = durationText
-        renderCountdownDigits(durationText)
-
+        countdown = session.current(now)
         tvHelper.text = if (hasConfirmed) {
-            "锚点时间：${formatTimestamp(confirmedAt)}"
+            "锚点时间：${formatTimestamp(confirmedAt)}" + if (now < anchorAt) "，设备时间早于校准锚点，请检查系统时间" else ""
         } else {
-            "当前为默认基准模式，建议先同步时间或使用校准码对齐"
+            "请同步时间，或手动校准当前灯序。"
         }
     }
 
-    private fun computeStateByElapsed(anchors: List<String>, elapsed: Long): TimerState {
-        val state = HangarTimerEngine.computeStateByElapsed(
-            anchors = anchors,
-            elapsed = elapsed,
-            redToGreenSeconds = RED_TO_GREEN_SECONDS,
-            greenToGraySeconds = GREEN_TO_GRAY_SECONDS,
-            allGrayHoldSeconds = ALL_GRAY_HOLD_SECONDS,
-            defaultLights = DEFAULT_LIGHTS,
-        )
-        return TimerState(state.lights, state.phase, state.remainingSeconds)
+    private fun lightLabel(light: LightColor): String = when (light) {
+        LightColor.RED -> "红色"
+        LightColor.GREEN -> "绿色"
+        else -> "灰色"
     }
 
-    private fun advanceWholePhase(lights: MutableList<String>, phase: Char): MutableList<String> {
-        return HangarTimerEngine.advanceWholePhase(lights, phase, DEFAULT_LIGHTS)
+    private fun lampDrawable(light: LightColor): Int = when (light) {
+        LightColor.RED -> R.drawable.hud_mkt_lamp_red
+        LightColor.GREEN -> R.drawable.hud_mkt_lamp_green
+        else -> R.drawable.hud_mkt_lamp_gray
     }
 
-    private fun applyTransitions(lights: MutableList<String>, from: String, to: String, steps: Int): MutableList<String> {
-        val result = lights.toMutableList()
-        var count = 0
-        for (i in result.indices) {
-            if (count >= steps) break
-            if (result[i] == from) {
-                result[i] = to
-                count++
+    private val Int.dp: Int get() = (this * resources.displayMetrics.density).toInt()
+
+    private fun setSyncEnabled(enabled: Boolean) {
+        btnSync.isEnabled = enabled
+        btnSync.alpha = if (enabled) 1f else 0.5f
+    }
+
+    private fun showManualCalibration() {
+        val draft = session.current().lights.toMutableList()
+        val row = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
+        draft.forEachIndexed { index, _ ->
+            val bar = View(requireContext())
+            val num = TextView(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                )
+                typeface = Typeface.MONOSPACE
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(requireContext(), R.color.hud_text_2))
+            }
+            val name = TextView(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                )
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(requireContext(), R.color.hud_text_3))
+            }
+            val cell = LinearLayout(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    if (index < draft.lastIndex) marginEnd = 6.dp
+                }
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(0, 8.dp, 0, 7.dp)
+                setBackgroundResource(R.drawable.hud_ui_cell_bg)
+                isClickable = true
+                isFocusable = true
+                addView(bar.apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        8.dp,
+                    ).apply { bottomMargin = 6.dp }
+                })
+                addView(num)
+                addView(name)
+            }
+            fun render() {
+                val current = draft[index]
+                val label = lightLabel(current)
+                bar.setBackgroundResource(lampDrawable(current))
+                num.text = "${index + 1}"
+                name.text = label
+                cell.contentDescription = "校准第${index + 1}盏灯：$label，点击切换"
+            }
+            render()
+            cell.setOnClickListener {
+                val values = LightColor.entries
+                draft[index] = values[(draft[index].ordinal + 1) % values.size]
+                render()
+            }
+            row.addView(cell)
+        }
+        val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle("手动校准")
+            .setMessage("灯序为草稿，保存校准后才生效")
+            .setView(row).setPositiveButton("保存校准", null).setNegativeButton("取消", null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+                val sessionForRequest = session
+                val selectedLights = draft.toList()
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            currentCoroutineContext().ensureActive()
+                            sessionForRequest.calibrate(selectedLights)
+                        }
+                        setAnchor(sessionForRequest.anchor.lights.map { it.name.lowercase() }, sessionForRequest.anchor.anchorAtSeconds, true)
+                        btnApplyCal.isEnabled = true
+                        setSyncEnabled(true)
+                        tvSyncInfo.text = "校准已保存"
+                        dialog.dismiss()
+                    } catch (e: CancellationException) { throw e }
+                    catch (e: Exception) { tvSyncInfo.text = "保存失败，继续使用原校准：${e.message.orEmpty()}" }
+                    finally { dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true }
+                }
             }
         }
-        return result
-    }
-
-    private fun resolvePhase(lights: List<String>): Char = HangarTimerEngine.resolvePhase(lights)
-
-    private fun phaseTotalSeconds(lights: List<String>, phase: Char): Long = when (phase) {
-        else -> HangarTimerEngine.phaseTotalSeconds(
-            lights = lights,
-            phase = phase,
-            redToGreenSeconds = RED_TO_GREEN_SECONDS,
-            greenToGraySeconds = GREEN_TO_GRAY_SECONDS,
-            allGrayHoldSeconds = ALL_GRAY_HOLD_SECONDS,
-        )
-    }
-
-    private fun renderLights(lightList: List<String>, editable: Boolean) {
-        lightViews.forEachIndexed { i, frame ->
-            val color = lightList[i]
-            val ledRes = when (color) {
-                "red" -> R.drawable.led_red
-                "green" -> R.drawable.led_green
-                else -> R.drawable.led_gray
-            }
-            frame.setBackgroundResource(ledRes)
-        }
+        dialog.show()
     }
 
     private fun shareCalibration() {
@@ -251,25 +313,10 @@ class HangarTimerFragment : Fragment() {
             return
         }
 
-        val sharedAt = System.currentTimeMillis() / 1000
-        val snapshot = computeStateByElapsed(anchorLights, maxOf(0, sharedAt - anchorAt))
-        val phaseTotal = phaseTotalSeconds(snapshot.lights, snapshot.phase)
-        val phaseElapsed = maxOf(0, phaseTotal - snapshot.remainingSeconds)
-
-        val payload = JSONObject().apply {
-            put("version", 2)
-            put("rule", JSONObject().apply {
-                put("redToGreen", RED_TO_GREEN_MINUTES)
-                put("greenToGray", GREEN_TO_GRAY_MINUTES)
-                put("grayHold", ALL_GRAY_HOLD_MINUTES)
-            })
-            put("confirmedAt", confirmedAt)
-            put("lights", org.json.JSONArray(snapshot.lights))
-            put("sharedAt", sharedAt)
-            put("phaseElapsedSeconds", phaseElapsed)
+        val code = try { session.exportCode() } catch (e: Exception) {
+            Toast.makeText(requireContext(), e.message ?: "校准码导出失败", Toast.LENGTH_SHORT).show()
+            return
         }
-
-        val code = "CAL|${Base64.encodeToString(payload.toString().toByteArray(), Base64.NO_WRAP)}"
         etCalibrationInput.setText(code)
 
         val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -278,132 +325,47 @@ class HangarTimerFragment : Fragment() {
     }
 
     private fun applyCalibration() {
-        val raw = etCalibrationInput.text.toString().trim()
-        if (!raw.startsWith("CAL|")) {
-            Toast.makeText(requireContext(), "校准码格式错误", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        try {
-            val decoded = String(Base64.decode(raw.substring(4), Base64.NO_WRAP))
-            val parsed = JSONObject(decoded)
-            val version = parsed.optInt("version", 1)
-            if (version !in 1..2) throw Exception()
-
-            val rule = parsed.optJSONObject("rule") ?: throw Exception()
-            if (rule.optInt("redToGreen") != RED_TO_GREEN_MINUTES ||
-                rule.optInt("greenToGray") != GREEN_TO_GRAY_MINUTES ||
-                rule.optInt("grayHold") != ALL_GRAY_HOLD_MINUTES) {
-                throw Exception()
-            }
-
-            val calLights = (0 until parsed.getJSONArray("lights").length()).map {
-                parsed.getJSONArray("lights").getString(it)
-            }
-            if (calLights.size != 5 || !calLights.all { it in setOf("red", "green", "gray") }) throw Exception()
-            if (!validateLights(calLights)) {
-                Toast.makeText(requireContext(), "校准码灯状态组合不合法", Toast.LENGTH_SHORT).show()
-                return
-            }
-
-            var anchorAt = parsed.optLong("confirmedAt")
-            if (version >= 2) {
-                val sharedAt = parsed.optLong("sharedAt", 0)
-                val phaseElapsed = parsed.optLong("phaseElapsedSeconds", 0)
-                if (sharedAt > 0 && phaseElapsed >= 0) {
-                    anchorAt = sharedAt - phaseElapsed
+        val raw = etCalibrationInput.text.toString()
+        val sessionForRequest = session
+        btnApplyCal.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    currentCoroutineContext().ensureActive()
+                    sessionForRequest.importCode(raw)
                 }
-            }
-
-            persistAnchor(calLights, anchorAt)
-            tvTip.text = "自动倒计时与自动变灯进行中"
-            setAnchor(calLights, anchorAt, true)
-
-            Toast.makeText(requireContext(), "已按分享锚点校准", Toast.LENGTH_SHORT).show()
-        } catch (e: Exception) {
-            Toast.makeText(requireContext(), "校准码解析失败", Toast.LENGTH_SHORT).show()
+                setAnchor(sessionForRequest.anchor.lights.map { it.name.lowercase() }, sessionForRequest.anchor.anchorAtSeconds, true)
+                btnSync.isEnabled = true
+                tvSyncInfo.text = "校准已保存"
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { tvSyncInfo.text = "保存失败，继续使用原校准：${e.message.orEmpty()}" }
+            finally { if (currentCoroutineContext().isActive) btnApplyCal.isEnabled = true }
         }
     }
 
-    private fun syncFromRemoteSources() {
+    private fun syncFromRemoteSources(showSuccessToast: Boolean = true) {
         btnSync.isEnabled = false
         tvSyncInfo.text = "正在同步..."
-
-        Thread {
+        val sessionForRequest = session
+        val expectedRevision = sessionForRequest.revision
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val selection = selectClosestSyncSource()
-                val at = selection.projectedAnchorSeconds
-                val lights = selection.anchorLights
-
-                handler.post {
-                    persistAnchor(lights, at)
-                    tvTip.text = "自动倒计时与自动变灯进行中"
-                    tvSyncInfo.text = "已同步：${selection.name}，按最近锚点 ${formatTimestamp(at)} 对齐"
-                    setAnchor(lights, at, true)
-                    Toast.makeText(requireContext(), "同步成功", Toast.LENGTH_SHORT).show()
+                val applied = AndroidTimerTransport.sync(sessionForRequest, expectedRevision)
+                if (!applied || sessionForRequest.revision != expectedRevision + 1) {
+                    tvSyncInfo.text = "已保留更新的校准"
+                } else {
+                    val value = sessionForRequest.anchor
+                    setAnchor(value.lights.map { it.name.lowercase() }, value.anchorAtSeconds, true)
+                    tvSyncInfo.text = "已同步：exec.xyxyll.com，按最近锚点 ${formatTimestamp(value.anchorAtSeconds)} 对齐"
+                    if (showSuccessToast) Toast.makeText(requireContext(), "同步成功", Toast.LENGTH_SHORT).show()
                 }
-            } catch (e: java.net.UnknownHostException) {
-                handler.post {
-                    tvSyncInfo.text = "同步失败：无法解析同步源域名"
-                    Toast.makeText(requireContext(), "域名无法解析，请检查网络", Toast.LENGTH_SHORT).show()
-                }
-            } catch (e: java.net.SocketTimeoutException) {
-                handler.post {
-                    tvSyncInfo.text = "同步失败：连接超时"
-                    Toast.makeText(requireContext(), "连接超时，请检查网络", Toast.LENGTH_SHORT).show()
-                }
-            } catch (e: javax.net.ssl.SSLException) {
-                handler.post {
-                    tvSyncInfo.text = "同步失败：SSL证书验证失败"
-                    Toast.makeText(requireContext(), "SSL错误：${e.message}", Toast.LENGTH_SHORT).show()
-                }
-            } catch (e: java.net.ConnectException) {
-                handler.post {
-                    tvSyncInfo.text = "同步失败：无法连接服务器"
-                    Toast.makeText(requireContext(), "连接被拒绝：${e.message}", Toast.LENGTH_SHORT).show()
-                }
-            } catch (e: Exception) {
-                handler.post {
-                    tvSyncInfo.text = "同步失败：${e.message}"
-                    Toast.makeText(requireContext(), e.message ?: "同步失败", Toast.LENGTH_SHORT).show()
-                }
-            } finally {
-                handler.post { btnSync.isEnabled = true }
-            }
-        }.start()
-    }
-
-    private fun selectClosestSyncSource(): HangarTimerSyncSources.SyncCandidate {
-        val nowSeconds = System.currentTimeMillis() / 1000
-        val candidates = mutableListOf<HangarTimerSyncSources.SyncCandidate>()
-
-        runCatching {
-            val body = fetchText(EXECTIMER_URL)
-            candidates += HangarTimerSyncSources.buildExecTimerCandidate(body)
-        }
-
-        runCatching {
-            val script = fetchText(XYXYLL_APP_JS_URL)
-            candidates += HangarTimerSyncSources.buildXyxyllCandidate(script)
-        }
-
-        if (candidates.isEmpty()) {
-            throw IllegalStateException("两个同步源都不可用")
-        }
-        return HangarTimerSyncSources.chooseClosestToNow(nowSeconds, candidates)
-    }
-
-    private fun fetchText(url: String): String {
-        val conn = URL(url).openConnection() as HttpURLConnection
-        try {
-            conn.connectTimeout = 10000
-            conn.readTimeout = 10000
-            conn.requestMethod = "GET"
-            conn.setRequestProperty("Accept", "*/*")
-            if (conn.responseCode != 200) throw Exception("同步源返回异常(${conn.responseCode})")
-            return BufferedReader(InputStreamReader(conn.inputStream)).readText()
-        } finally {
-            conn.disconnect()
+            } catch (e: TimeoutCancellationException) {
+                tvSyncInfo.text = "同步超时，继续使用当前锚点"
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) {
+                tvSyncInfo.text = "同步失败，继续使用当前锚点：${e.message.orEmpty()}"
+                if (showSuccessToast) Toast.makeText(requireContext(), "同步失败，继续使用当前锚点", Toast.LENGTH_SHORT).show()
+            } finally { if (currentCoroutineContext().isActive) btnSync.isEnabled = true }
         }
     }
 
@@ -421,7 +383,7 @@ class HangarTimerFragment : Fragment() {
 
     private fun showAlarmOptions() {
         val options = arrayOf("提前 5 分钟", "提前 30 分钟", "自定义分钟数")
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("行政机库闹钟")
             .setItems(options) { _, which ->
                 when (which) {
@@ -434,13 +396,13 @@ class HangarTimerFragment : Fragment() {
     }
 
     private fun showCustomAlarmDialog() {
-        val input = EditText(requireContext()).apply {
+        val input = EditText(requireContext()).hudDialogField().apply {
             hint = "输入提前分钟数"
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
         }
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("自定义提前时间")
-            .setView(input)
+            .setView(hudDialogForm(input))
             .setPositiveButton("确定") { _, _ ->
                 val minutes = input.text.toString().trim().toIntOrNull()
                 if (minutes == null || minutes < 0) {
@@ -487,30 +449,6 @@ class HangarTimerFragment : Fragment() {
             }
     }
 
-    private fun phaseLabel(phase: Char): String = when (phase) {
-        'A' -> "机库关闭"
-        else -> "机库开启"
-    }
-
-    private fun phasePresentation(phase: Char): PhaseInfo = when (phase) {
-        'A' -> PhaseInfo("关闭", "#7a2233")
-        else -> PhaseInfo("开启", "#166534")
-    }
-
-    private fun formatDuration(totalSeconds: Long): String {
-        val h = totalSeconds / 3600
-        val m = (totalSeconds % 3600) / 60
-        val s = totalSeconds % 60
-        return "${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
-    }
-
-    private fun renderCountdownDigits(duration: String) {
-        val digits = duration.filter { it.isDigit() }
-        digitViews.forEachIndexed { index, textView ->
-            textView.text = digits.getOrNull(index)?.toString() ?: "0"
-        }
-    }
-
     private fun formatTimestamp(ts: Long): String {
         if (ts <= 0) return "-"
         val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
@@ -520,10 +458,9 @@ class HangarTimerFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         stopTimer()
+        countdown = null
     }
 
-    data class TimerState(val lights: List<String>, val phase: Char, val remainingSeconds: Long)
-    data class PhaseInfo(val text: String, val bgColor: String)
 
     companion object {
         private const val RULE_VERSION = 1
@@ -541,7 +478,5 @@ class HangarTimerFragment : Fragment() {
         private const val KEY_CONFIRMED_AT = "confirmedAt"
         private const val KEY_RULE_VERSION = "ruleVersion"
 
-        private const val EXECTIMER_URL = "https://exectimer.com/timer-state.json"
-        private const val XYXYLL_APP_JS_URL = "https://exec.xyxyll.com/app.js"
     }
 }

@@ -2,7 +2,7 @@
 """
 Export English -> Chinese mission name translations from flowcld SCM API.
 
-Source: https://flowcld.xyz (origin.flowcld.top/app-api/product/blueprint/page)
+Source: https://flowcld.xyz/app-api/product/blueprint/page
 Each reward blueprint exposes parallel arrays `rewardMissions` (EN) and
 `rewardMissionsCn` (CN). We aggregate them into one global EN -> CN table,
 matched at runtime by mission title text (sc-craft uses the same EN strings).
@@ -27,7 +27,7 @@ import sys
 import time
 import urllib.request
 
-BASE = "https://origin.flowcld.top/app-api"
+BASE = "https://flowcld.xyz/app-api"
 HEADERS = {
     "User-Agent": "Mozilla/5.0",
     "Accept": "application/json",
@@ -35,6 +35,7 @@ HEADERS = {
 }
 PAGE_SIZE = 100
 SLEEP = 0.15
+RETRY = 5
 
 _SSL = ssl.create_default_context()
 _SSL.check_hostname = False
@@ -42,9 +43,17 @@ _SSL.verify_mode = ssl.CERT_NONE
 
 
 def _get(url):
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=20, context=_SSL) as r:
-        return json.loads(r.read().decode("utf-8"))
+    last_error = None
+    for attempt in range(RETRY):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=30, context=_SSL) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as error:  # noqa: BLE001
+            last_error = error
+            if attempt + 1 < RETRY:
+                time.sleep(1.5 * (attempt + 1))
+    raise last_error
 
 
 def _safe_arr(s):
@@ -61,14 +70,9 @@ def fetch_all_reward_blueprints():
     out, page = [], 1
     while True:
         url = f"{BASE}/product/blueprint/page?pageNo={page}&pageSize={PAGE_SIZE}&isReward=true"
-        try:
-            d = _get(url)
-        except Exception as e:
-            print(f"  page {page} error: {e}", file=sys.stderr)
-            break
+        d = _get(url)
         if d.get("code") != 0:
-            print(f"  page {page} api error: {d.get('msg')}", file=sys.stderr)
-            break
+            raise RuntimeError(f"page {page} api error: {d.get('msg')}")
         items = (d.get("data") or {}).get("list") or []
         out.extend(items)
         if len(items) < PAGE_SIZE:

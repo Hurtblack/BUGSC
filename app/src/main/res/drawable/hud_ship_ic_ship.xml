@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 借用载具图标：与 ic_query_ship 同一字形，改为 16dp 小图标配色 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.75"
+        android:scaleY="0.75">
+        <path
+            android:fillColor="@color/hud_text_2"
+            android:pathData="M28,3C20,4 14,9 10,15L4,16L1,20L9,21L11,23L12,31L16,28L17,22C23,18 28,11 29,4ZM20,9a2,2 0,1 1,0 4a2,2 0,1 1,0 -4M7,24L3,28L9,26Z" />
+    </group>
+</vector>

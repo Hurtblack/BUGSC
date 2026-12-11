@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Compact text actions must not inherit opaque vendor min-width/insets. Keep the content box
+      explicit and allow a small autosize range for user font/display scaling.
+    -->
+    <style name="WarehouseCompactActionButton" parent="CompactActionButton" />
+
+    <style name="WarehouseWeightedActionButton" parent="WarehouseCompactActionButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">42dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+
+    <style name="WarehouseFullActionButton" parent="WarehouseCompactActionButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">42dp</item>
+    </style>
+</resources>

@@ -1,213 +1,599 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/hud_screen_bg">
-
-    <LinearLayout
+    android:layout_height="match_parent">
+    <com.euedrc.bugsc.HudSpaceBackdropView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:letterSpacing="0.2"
-            android:text="UEE // CITIZEN"
-            android:textColor="@color/sc_accent"
-            android:textSize="11sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="14dp"
-            android:letterSpacing="0.12"
-            android:text="个人信息"
-            android:textColor="@color/sc_text"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true">
         <LinearLayout
-            android:id="@+id/card_inventory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true"
             android:orientation="vertical"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp">
+            <LinearLayout style="@style/HudHomeTopBar">
                 <TextView
+                    style="@style/HudUiPageTitle"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="库存查看"
-                    android:textColor="@color/sc_text"
-                    android:textSize="18sp"
+                    android:text="个人信息" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/HudHomeSecRow">
+                <TextView
+                    style="@style/HudRowTitleFill"
+                    android:text="RSI 账号"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="ONLINE"
-                    android:textColor="@color/sc_ok"
-                    android:textSize="10sp" />
+                    android:id="@+id/tv_rsi_state"
+                    style="@style/HudHomeMarkGreen"
+                    android:text="已连接"
+                    android:visibility="gone" />
             </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="登录后查询账号库存（支持接口地址配置）"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp" />
-        </LinearLayout>
+            <LinearLayout style="@style/HudHomeGroup">
+                <LinearLayout
+                    android:id="@+id/row_rsi_logged_out"
+                    style="@style/ProfileAccountRow">
+                    <TextView
+                        style="@style/HudRowTitleFill"
+                        android:text="登录后查看公民资料与机库"
+                        android:textSize="13sp" />
 
-        <LinearLayout
-            android:id="@+id/card_repair"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:padding="16dp">
+                    <TextView
+                        android:id="@+id/btn_rsi_login"
+                        style="@style/HudHomeLinkAction"
+                        android:text="登录"
+                        android:layout_height="48dp" />
+                </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:id="@+id/container_rsi_profile"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="角色修复"
-                    android:textColor="@color/sc_text"
-                    android:textSize="18sp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <LinearLayout style="@style/ProfileAccountRow">
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/iv_rsi_avatar"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:background="@drawable/avatar_placeholder"
+                            android:contentDescription="RSI头像"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Bug.Circle" />
+
+                        <LinearLayout style="@style/HudRowMain">
+                            <TextView
+                                android:id="@+id/tv_rsi_name"
+                                style="@style/HudHomeDetailName" />
+
+                            <TextView
+                                android:id="@+id/tv_rsi_handle"
+                                style="@style/HudHomeDetailSub" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/btn_rsi_details"
+                            style="@style/HudHomeLinkAction"
+                            android:text="账号资料"
+                            android:layout_height="48dp" />
+
+                        <TextView
+                            android:id="@+id/btn_rsi_logout"
+                            style="@style/HudHomeLinkActionDanger"
+                            android:text="退出"
+                            android:layout_height="48dp" />
+                    </LinearLayout>
+
+                    <View style="@style/HudDividerFull" />
+
+                    <LinearLayout style="@style/ProfileAccountRow">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_vertical">
+                            <TextView
+                                style="@style/HudRowDesc"
+                                android:text="消费额度"
+                                android:layout_width="wrap_content"
+                                android:layout_marginTop="0dp" />
+
+                            <TextView
+                                android:id="@+id/tv_rsi_spent"
+                                style="@style/HudRowTitle"
+                                android:text="--"
+                                android:layout_width="wrap_content"
+                                android:textSize="16sp"
+                                android:layout_marginStart="6dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_vertical">
+                            <TextView
+                                style="@style/HudRowDesc"
+                                android:text="机库价值"
+                                android:layout_width="wrap_content"
+                                android:layout_marginTop="0dp" />
+
+                            <TextView
+                                android:id="@+id/tv_rsi_pledge"
+                                style="@style/HudRowTitle"
+                                android:text="--"
+                                android:layout_width="wrap_content"
+                                android:textSize="16sp"
+                                android:layout_marginStart="6dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_rsi_pledge_note"
+                        style="@style/HudRowDesc"
+                        android:paddingStart="12dp"
+                        android:visibility="gone" />
+
+                    <View style="@style/HudDividerFull" />
+
+                    <LinearLayout
+                        android:id="@+id/container_rsi_referral"
+                        style="@style/ProfileAccountRow">
+                        <TextView
+                            style="@style/HudRowDesc"
+                            android:text="招募邀请码"
+                            android:layout_width="wrap_content" />
+
+                        <TextView
+                            android:id="@+id/tv_rsi_referral"
+                            style="@style/HudRowTitleFill"
+                            android:textSize="13sp"
+                            android:layout_marginStart="8dp" />
+
+                        <TextView
+                            android:id="@+id/btn_rsi_copy"
+                            style="@style/HudHomeLinkAction"
+                            android:text="复制"
+                            android:layout_height="48dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View style="@style/HudDividerFull" />
+
+                <LinearLayout
+                    android:id="@+id/btn_profile_hangar"
+                    style="@style/ProfileAccountRow"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginEnd="10dp"
+                        android:src="@drawable/ic_query_ship"
+                        android:tint="@color/sc_accent"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        style="@style/HudRowTitleFill"
+                        android:text="RSI 机库"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tv_profile_hangar_count"
+                        style="@style/HudHomeMarkMuted" />
+
+                    <ImageView
+                        style="@style/HudChev"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/HudHomeSecRow">
+                <TextView
+                    style="@style/HudRowTitleFill"
+                    android:text="SCM 账号"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="RSI"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="10sp" />
+                    android:id="@+id/tv_scm_state"
+                    style="@style/HudHomeMarkGreen"
+                    android:text="已登录"
+                    android:visibility="gone" />
             </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="打开 RSI 账号重置页，执行 CHARACTER REPAIR"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp" />
-        </LinearLayout>
+            <LinearLayout style="@style/HudHomeGroup">
+                <LinearLayout
+                    android:id="@+id/row_scm_logged_out"
+                    style="@style/ProfileAccountRow">
+                    <TextView
+                        style="@style/HudRowTitleFill"
+                        android:text="登录后查看交易身份"
+                        android:textSize="13sp" />
 
-        <LinearLayout
-            android:id="@+id/card_about"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="16dp">
+                    <TextView
+                        android:id="@+id/btn_scm_login"
+                        style="@style/HudHomeLinkAction"
+                        android:text="登录"
+                        android:layout_height="48dp" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/btn_scm_register"
+                        style="@style/HudHomeLinkAction"
+                        android:text="注册"
+                        android:layout_height="48dp" />
+                </LinearLayout>
 
-                <TextView
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:id="@+id/container_scm_profile"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="关于"
-                    android:textColor="@color/sc_text"
-                    android:textSize="18sp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <LinearLayout style="@style/ProfileAccountRow">
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/iv_scm_avatar"
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:background="@drawable/avatar_placeholder"
+                            android:contentDescription="SCM头像"
+                            android:scaleType="centerCrop"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Bug.Circle" />
+
+                        <LinearLayout style="@style/HudRowMain">
+                            <TextView
+                                android:id="@+id/tv_scm_nickname"
+                                style="@style/HudHomeDetailName" />
+
+                            <TextView
+                                android:id="@+id/tv_scm_email"
+                                style="@style/HudHomeDetailSub" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/btn_scm_changepw"
+                            style="@style/HudHomeLinkAction"
+                            android:text="改密"
+                            android:layout_height="48dp" />
+
+                        <TextView
+                            android:id="@+id/btn_scm_logout"
+                            style="@style/HudHomeLinkActionDanger"
+                            android:text="退出"
+                            android:layout_height="48dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_scm_mark"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/hud_ui_cell_bg"
+                        android:padding="12dp"
+                        android:textColor="@color/hud_text_2"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
+                    <View style="@style/HudDividerFull" />
+
+                    <LinearLayout
+                        android:id="@+id/container_scm_metrics"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                        <TextView
+                            style="@style/HudRowTitle"
+                            android:layout_width="match_parent"
+                            android:textSize="14sp"
+                            android:text="交易指标"
+                            android:paddingStart="12dp"
+                            android:paddingTop="8dp" />
+
+                        <LinearLayout
+                            android:id="@+id/container_scm_metric_cells"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal" />
+                    </LinearLayout>
+
+                    <View style="@style/HudDividerFull" />
+
+                    <LinearLayout
+                        android:id="@+id/container_scm_details"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                        <LinearLayout
+                            android:id="@+id/btn_scm_details"
+                            style="@style/ProfileAccountRow"
+                            android:clickable="true"
+                            android:focusable="true">
+                            <TextView
+                                style="@style/HudRowTitleFill"
+                                android:text="账户详情"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:id="@+id/tv_scm_detail_toggle"
+                                style="@style/HudHomeMarkMuted"
+                                android:text="收起" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/container_scm_detail_rows"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </LinearLayout>
+
+                    <View style="@style/HudDividerFull" />
+
+                    <LinearLayout
+                        android:id="@+id/container_scm_signin"
+                        style="@style/ProfileAccountRow">
+                        <LinearLayout style="@style/HudRowMain">
+                            <TextView
+                                style="@style/HudRowTitle"
+                                android:text="每日签到" />
+
+                            <TextView
+                                android:id="@+id/tv_scm_signin"
+                                style="@style/HudRowDesc" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/btn_scm_signin"
+                            style="@style/HudHomeAction"
+                            android:text="签到" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/HudHomeSecRow">
+                <TextView
+                    style="@style/HudRowTitleFill"
+                    android:text="SCM 服务"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_version"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="10sp" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/row_privacy"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:paddingVertical="8dp"
-                android:text="隐私政策"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="14sp" />
+            <LinearLayout style="@style/HudHomeGroup">
+                <LinearLayout
+                    android:id="@+id/btn_profile_warehouse"
+                    style="@style/ProfileAccountRow"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginEnd="10dp"
+                        android:src="@drawable/ic_query_inventory"
+                        android:tint="@color/sc_accent"
+                        android:importantForAccessibility="no" />
 
-            <TextView
-                android:id="@+id/row_agreement"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:clickable="true"
-                android:focusable="true"
-                android:paddingVertical="8dp"
-                android:text="用户协议"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="14sp" />
+                    <TextView
+                        style="@style/HudRowTitleFill"
+                        android:text="个人仓储"
+                        android:textSize="14sp" />
 
-            <TextView
-                android:id="@+id/row_disclaimer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:clickable="true"
-                android:focusable="true"
-                android:paddingVertical="8dp"
-                android:text="免责声明"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="14sp" />
+                    <ImageView
+                        style="@style/HudChev"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
 
-            <Button
-                android:id="@+id/btn_check_update"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/button_inventory_primary"
-                android:paddingVertical="12dp"
-                android:text="检查更新"
-                android:textAllCaps="false"
-                android:textColor="@color/sc_ink"
-                android:textStyle="bold" />
+                <LinearLayout
+                    android:id="@+id/container_scm_business"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <View style="@style/HudDividerFull" />
+
+                    <LinearLayout
+                        android:id="@+id/btn_scm_orders"
+                        style="@style/ProfileAccountRow"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginEnd="10dp"
+                            android:src="@drawable/ic_query_market"
+                            android:tint="@color/sc_accent"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            style="@style/HudRowTitleFill"
+                            android:text="我的挂单"
+                            android:textSize="14sp" />
+
+                        <ImageView
+                            style="@style/HudChev"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <View style="@style/HudDividerFull" />
+
+                    <LinearLayout
+                        android:id="@+id/btn_scm_transactions"
+                        style="@style/ProfileAccountRow"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginEnd="10dp"
+                            android:src="@drawable/ic_query_inventory"
+                            android:tint="@color/sc_accent"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            style="@style/HudRowTitleFill"
+                            android:text="交易记录"
+                            android:textSize="14sp" />
+
+                        <ImageView
+                            style="@style/HudChev"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <View style="@style/HudDividerFull" />
+
+                    <LinearLayout
+                        android:id="@+id/btn_scm_messages"
+                        style="@style/ProfileAccountRow"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginEnd="10dp"
+                            android:src="@drawable/ic_notification_chat"
+                            android:tint="@color/sc_accent"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            style="@style/HudRowTitleFill"
+                            android:text="交易消息"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tv_scm_messages_badge"
+                            style="@style/HudHomeMark" />
+
+                        <ImageView
+                            style="@style/HudChev"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/HudHomeSecRow">
+                <TextView
+                    style="@style/HudRowTitleFill"
+                    android:text="系统"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/HudHomeGroup">
+                <LinearLayout
+                    android:id="@+id/btn_about"
+                    style="@style/ProfileAccountRow"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <TextView
+                        style="@style/HudRowTitleFill"
+                        android:text="关于 SCMobiGlas"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tv_version"
+                        style="@style/HudHomeMarkMuted" />
+
+                    <TextView
+                        android:id="@+id/tv_about_toggle"
+                        style="@style/HudHomeMarkMuted"
+                        android:text="展开"
+                        android:layout_marginStart="8dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/container_legal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <View style="@style/HudDividerFull" />
+
+                    <LinearLayout
+                        android:id="@+id/row_privacy"
+                        style="@style/ProfileAccountRow"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <TextView
+                            style="@style/HudRowTitleFill"
+                            android:text="隐私政策"
+                            android:textSize="14sp" />
+
+                        <ImageView
+                            style="@style/HudChev"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <View style="@style/HudDividerFull" />
+
+                    <LinearLayout
+                        android:id="@+id/row_agreement"
+                        style="@style/ProfileAccountRow"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <TextView
+                            style="@style/HudRowTitleFill"
+                            android:text="用户协议"
+                            android:textSize="14sp" />
+
+                        <ImageView
+                            style="@style/HudChev"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <View style="@style/HudDividerFull" />
+
+                    <LinearLayout
+                        android:id="@+id/row_disclaimer"
+                        style="@style/ProfileAccountRow"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <TextView
+                            style="@style/HudRowTitleFill"
+                            android:text="免责声明"
+                            android:textSize="14sp" />
+
+                        <ImageView
+                            style="@style/HudChev"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View style="@style/HudDividerFull" />
+
+                <LinearLayout
+                    android:id="@+id/row_export_diagnostics"
+                    style="@style/ProfileAccountRow"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <TextView
+                        style="@style/HudRowTitleFill"
+                        android:text="导出诊断日志"
+                        android:textSize="14sp" />
+
+                    <ImageView
+                        style="@style/HudChev"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+
+                <View style="@style/HudDividerFull" />
+
+                <TextView
+                    android:id="@+id/btn_check_update"
+                    style="@style/HudHomeBlockAction"
+                    android:text="检查更新" />
+            </LinearLayout>
         </LinearLayout>
-
-    </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</FrameLayout>

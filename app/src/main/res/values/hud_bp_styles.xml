@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  蓝图 / 任务页改版样式。
+  只服务于蓝图图鉴、蓝图详情、任务查询、任务详情四个页面；
+  共享的 Hud* 样式（hud_ui_styles.xml）与工具页样式均不改动，缺失部分在本文件补齐。
+  规则：面 = 内描边 + 顶边受光；圆角 16/12；等宽字体只用于数据与测量。
+-->
+<resources>
+
+    <!-- ============ 详情 Hero ============ -->
+    <style name="HudBpHeroName">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="HudBpHeroEn">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="HudBpPath">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="HudBpPillRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <!-- ============ 材料槽位 ============ -->
+    <style name="HudBpSlotHead">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="HudBpSlotName">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="HudBpSlotTag">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textColor">@color/hud_cyan_2</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <style name="HudBpSlotMat">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:gravity">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="HudBpSliderRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">9dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="HudBpSliderVal">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">12dp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:gravity">end</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="HudBpSlotFoot">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">7dp</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="HudBpFootText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- ============ 吸底属性结果 ============ -->
+    <style name="HudBpDockLive">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/sc_accent</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="HudBpDockCell">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="HudBpDockKey">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="HudBpDockVal">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">1dp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="HudBpDockDelta">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">1dp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/sc_ok</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- ============ 紧凑行（获取任务 / 地点 / 目的地） ============ -->
+    <style name="HudBpMiniRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+    </style>
+
+    <style name="HudBpMiniTitle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="HudBpMiniTag">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="HudBpMiniIcon">
+        <item name="android:layout_width">16dp</item>
+        <item name="android:layout_height">16dp</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+
+    <style name="HudBpMoreTitle" parent="HudBpMiniTitle">
+        <item name="android:textColor">@color/sc_accent</item>
+    </style>
+
+    <!-- ============ 列表页 ============ -->
+    <style name="HudBpListRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingBottom">11dp</item>
+    </style>
+
+    <style name="HudBpListTitle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="HudBpListEn">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="HudBpListMeta">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="HudBpListHit">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textColor">@color/hud_cyan_2</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="HudBpListReward">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/sc_accent</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="HudBpListFlag">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">5dp</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- ============ 文字按钮（不用固定窄宽度） ============ -->
+    <style name="HudBpTextBtn">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">center_horizontal</item>
+        <item name="android:background">@null</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/sc_accent</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- ============ 筛选行 ============ -->
+    <style name="HudBpFilterRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:background">@drawable/hud_ui_field_bg</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <style name="HudBpFilterLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="HudBpGroupLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- 制作时长：数据用等宽字体，弱化到次级文字 -->
+    <style name="HudBpListDuration">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+</resources>

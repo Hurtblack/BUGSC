@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="14dp"
+    android:paddingBottom="12dp">
+
+    <!-- 页面标题 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/HudUiPageTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="任务查询" />
+
+        <TextView
+            android:id="@+id/tv_count"
+            style="@style/HudTopBarCount"
+            android:text="—" />
+    </LinearLayout>
+
+    <!-- 搜索 -->
+    <LinearLayout
+        style="@style/HudSearch"
+        android:layout_marginTop="12dp">
+
+        <ImageView
+            style="@style/HudSearchIcon"
+            android:contentDescription=""
+            android:src="@drawable/hud_bp_ic_search" />
+
+        <EditText
+            android:id="@+id/et_search"
+            style="@style/HudSearchInput"
+            android:hint="搜索任务 / 派系 / 星系 / 地点…" />
+
+        <ImageView
+            android:id="@+id/btn_search"
+            style="@style/HudSearchGo"
+            android:contentDescription="搜索"
+            android:src="@drawable/ic_hud_arrow" />
+    </LinearLayout>
+
+    <!-- 筛选条件开关 -->
+    <LinearLayout
+        android:id="@+id/btn_toggle_filters"
+        style="@style/HudBpFilterRow">
+
+        <ImageView
+            style="@style/HudBpMiniIcon"
+            android:contentDescription=""
+            android:src="@drawable/hud_bp_ic_tune" />
+
+        <TextView
+            android:id="@+id/tv_filter_summary"
+            style="@style/HudBpFilterLabel"
+            android:text="筛选条件 · 全部" />
+
+        <ImageView
+            android:id="@+id/btn_filter_chevron"
+            style="@style/HudBpMiniIcon"
+            android:contentDescription=""
+            android:src="@drawable/hud_bp_ic_chevdown" />
+    </LinearLayout>
+
+    <!-- 筛选条件 -->
+    <LinearLayout
+        android:id="@+id/container_filters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/HudBpGroupLabel"
+            android:text="按星系" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/container_system_chips"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <TextView
+            style="@style/HudBpGroupLabel"
+            android:text="按派系" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/container_faction_chips"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <TextView
+            style="@style/HudBpGroupLabel"
+            android:text="按合法性" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/container_special_chips"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <!-- 线上补充条目（独立成块，不嵌进列表卡片） -->
+    <LinearLayout
+        android:id="@+id/container_online"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="vertical" />
+
+    <!-- 加载中 -->
+    <TextView
+        android:id="@+id/tv_loading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:gravity="center"
+        android:text="加载中…"
+        android:textColor="@color/hud_text_3"
+        android:textSize="14sp" />
+
+    <!-- 空状态 -->
+    <TextView
+        android:id="@+id/tv_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/hud_tools_card_bg"
+        android:gravity="center"
+        android:padding="18dp"
+        android:text="未找到匹配的任务"
+        android:textColor="@color/hud_text_2"
+        android:textSize="13sp"
+        android:visibility="gone" />
+</LinearLayout>

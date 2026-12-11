@@ -1,31 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 任务详情：Hero + 报酬 + 键值分组，长列表先显示 4 条再展开全部 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@color/sc_bg"
+    android:layout_height="match_parent"
+    android:background="@drawable/hud_ui_sheet_bg"
     android:orientation="vertical">
 
-    <!-- Drag handle -->
-    <View
-        android:layout_width="40dp"
-        android:layout_height="4dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="4dp"
-        android:background="@color/sc_line2" />
+    <View style="@style/HudSheetGrip" />
+
+    <TextView
+        style="@style/HudSheetTitle"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="6dp"
+        android:text="任务详情" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:overScrollMode="never">
 
         <LinearLayout
-            android:id="@+id/container_root"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp" />
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="16dp">
 
+            <!-- Hero：每屏只用一个，带四角角标 -->
+            <FrameLayout
+                android:id="@+id/mission_hero"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/hud_tools_card_bg"
+                android:visibility="gone">
+
+                <ImageView
+                    style="@style/HudTick"
+                    android:layout_gravity="top|start"
+                    android:layout_margin="6dp"
+                    android:contentDescription=""
+                    android:src="@drawable/hud_tools_tick_tl" />
+
+                <ImageView
+                    style="@style/HudTick"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="6dp"
+                    android:contentDescription=""
+                    android:src="@drawable/hud_tools_tick_tr" />
+
+                <ImageView
+                    style="@style/HudTick"
+                    android:layout_gravity="bottom|start"
+                    android:layout_margin="6dp"
+                    android:contentDescription=""
+                    android:src="@drawable/hud_tools_tick_bl" />
+
+                <ImageView
+                    style="@style/HudTick"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="6dp"
+                    android:contentDescription=""
+                    android:src="@drawable/hud_tools_tick_br" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="14dp"
+                    android:paddingTop="16dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp">
+
+                    <TextView
+                        android:id="@+id/tv_mission_title"
+                        style="@style/HudBpHeroName" />
+
+                    <TextView
+                        android:id="@+id/tv_mission_en"
+                        style="@style/HudBpHeroEn" />
+
+                    <LinearLayout
+                        android:id="@+id/container_mission_pills"
+                        style="@style/HudBpPillRow" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <LinearLayout
+                android:id="@+id/container_root"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
+        </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
 </LinearLayout>

@@ -1,232 +1,624 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/hud_screen_bg">
+    android:layout_height="match_parent">
 
+    <com.euedrc.bugsc.HudSpaceBackdropView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="124dp">
+
+            <!-- 顶部：返回 + 页面标题 -->
+            <LinearLayout style="@style/HudTopBar">
+
+                <ImageView
+                    android:id="@+id/btn_back"
+                    style="@style/HudIconBtn"
+                    android:contentDescription="返回"
+                    android:src="@drawable/hud_mkt_ic_back" />
+
+                <TextView
+                    style="@style/HudMktPageTitle"
+                    android:text="订单详情" />
+            </LinearLayout>
+
+            <!-- 订单 Hero：每屏只用一个，四角角标 -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/hud_tools_card_bg">
+
+                <ImageView
+                    style="@style/HudTick"
+                    android:layout_gravity="top|start"
+                    android:layout_margin="6dp"
+                    android:contentDescription=""
+                    android:src="@drawable/hud_tools_tick_tl" />
+
+                <ImageView
+                    style="@style/HudTick"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="6dp"
+                    android:contentDescription=""
+                    android:src="@drawable/hud_tools_tick_tr" />
+
+                <ImageView
+                    style="@style/HudTick"
+                    android:layout_gravity="bottom|start"
+                    android:layout_margin="6dp"
+                    android:contentDescription=""
+                    android:src="@drawable/hud_tools_tick_bl" />
+
+                <ImageView
+                    style="@style/HudTick"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="6dp"
+                    android:contentDescription=""
+                    android:src="@drawable/hud_tools_tick_br" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="14dp"
+                    android:paddingTop="16dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_order_type"
+                            style="@style/HudPillCyan"
+                            android:text="出售" />
+
+                        <TextView
+                            style="@style/HudTagMuted"
+                            android:layout_marginStart="8dp"
+                            android:text="SCM 市场" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <Button
+                            android:id="@+id/btn_contact"
+                            style="@style/HudMktCompactButton"
+                            android:text="联系" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/iv_item"
+                            style="@style/HudMktHeroThumb"
+                            android:contentDescription="商品图片" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_item_name"
+                                style="@style/HudMktOrderName" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:gravity="bottom"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/tv_price"
+                                    style="@style/HudMktOrderPrice" />
+
+                                <TextView
+                                    style="@style/HudMktOrderPriceUnit"
+                                    android:text="aUEC" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tv_quantity"
+                                style="@style/HudMktOrderStock" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@color/hud_line" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/iv_avatar"
+                            style="@style/HudMktSellerAv"
+                            android:contentDescription="卖家头像" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_nickname"
+                                style="@style/HudMktSellerName" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <View
+                                    android:id="@+id/dot_user_status"
+                                    style="@style/HudMktDot"
+                                    android:background="@drawable/hud_ui_dot_offline" />
+
+                                <TextView
+                                    android:id="@+id/tv_user_status"
+                                    style="@style/HudMktSellerSub" />
+
+                                <TextView
+                                    style="@style/HudMktSellerSub"
+                                    android:layout_marginStart="6dp"
+                                    android:text="·" />
+
+                                <TextView
+                                    android:id="@+id/tv_location"
+                                    style="@style/HudMktSellerSub"
+                                    android:textColor="@color/hud_text_2" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="end"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/HudMktCreditKey"
+                                android:text="信用分" />
+
+                            <TextView
+                                android:id="@+id/tv_point"
+                                style="@style/HudMktCreditVal" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- 交易信息 -->
+            <LinearLayout
+                style="@style/HudCard"
+                android:layout_marginTop="10dp">
+
+                <LinearLayout style="@style/HudGroupTitle">
+
+                    <TextView
+                        style="@style/HudGroupTitleText"
+                        android:text="交易信息" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp">
+
+                    <LinearLayout
+                        style="@style/HudKv"
+                        android:background="@drawable/hud_mkt_kv_line_bg">
+
+                        <TextView
+                            style="@style/HudKvKey"
+                            android:text="交易日" />
+
+                        <TextView
+                            android:id="@+id/tv_trade_days"
+                            style="@style/HudKvVal" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        style="@style/HudKv"
+                        android:background="@drawable/hud_mkt_kv_line_bg">
+
+                        <TextView
+                            style="@style/HudKvKey"
+                            android:text="交易时间" />
+
+                        <TextView
+                            android:id="@+id/tv_trade_time"
+                            style="@style/HudKvValNum" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        style="@style/HudKv"
+                        android:background="@drawable/hud_mkt_kv_line_bg">
+
+                        <TextView
+                            style="@style/HudKvKey"
+                            android:text="发布时间" />
+
+                        <TextView
+                            android:id="@+id/tv_create_time"
+                            style="@style/HudKvValNum" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/HudKv">
+
+                        <TextView
+                            style="@style/HudKvKey"
+                            android:text="有效期至" />
+
+                        <TextView
+                            android:id="@+id/tv_expire_time"
+                            style="@style/HudKvValNum" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/row_remark"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            style="@style/HudKvKey"
+                            android:text="备注" />
+
+                        <TextView
+                            android:id="@+id/tv_remark"
+                            style="@style/HudMktRemark" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 包含商品 -->
+            <LinearLayout
+                android:id="@+id/container_items"
+                style="@style/HudCard"
+                android:layout_marginTop="10dp"
+                android:visibility="gone" />
+
+            <!-- 购买表单 -->
+            <LinearLayout
+                android:id="@+id/container_transaction_form"
+                style="@style/HudCard"
+                android:layout_marginTop="10dp">
+
+                <LinearLayout style="@style/HudGroupTitle">
+
+                    <TextView
+                        style="@style/HudGroupTitleText"
+                        android:text="购买表单" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_trade_window_hint"
+                    style="@style/HudMktWarn" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp">
+
+                    <TextView
+                        android:id="@+id/tv_quantity_label"
+                        style="@style/HudFieldLabel"
+                        android:layout_marginTop="12dp"
+                        android:text="交易数量" />
+
+                    <LinearLayout
+                        style="@style/HudFieldCtl"
+                        android:layout_marginTop="6dp">
+
+                        <EditText
+                            android:id="@+id/et_transaction_quantity"
+                            style="@style/HudFieldVal"
+                            android:background="@null"
+                            android:gravity="center_vertical"
+                            android:importantForAutofill="no"
+                            android:inputType="number"
+                            android:maxLines="1"
+                            android:text="1" />
+
+                        <ImageView
+                            android:id="@+id/btn_qty_minus"
+                            style="@style/HudStepperBtn"
+                            android:contentDescription="减少交易数量"
+                            android:src="@drawable/hud_mkt_ic_minus" />
+
+                        <ImageView
+                            android:id="@+id/btn_qty_plus"
+                            style="@style/HudStepperBtn"
+                            android:layout_marginStart="8dp"
+                            android:contentDescription="增加交易数量"
+                            android:src="@drawable/hud_mkt_ic_plus" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/HudFieldLabel"
+                        android:layout_marginTop="14dp"
+                        android:text="收货位置 *" />
+
+                    <Spinner
+                        android:id="@+id/spinner_system"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/hud_ui_field_bg"
+                        android:spinnerMode="dropdown" />
+
+                    <Spinner
+                        android:id="@+id/spinner_planet"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/hud_ui_field_bg"
+                        android:spinnerMode="dropdown" />
+
+                    <Spinner
+                        android:id="@+id/spinner_station"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/hud_ui_field_bg"
+                        android:spinnerMode="dropdown" />
+
+                    <TextView
+                        android:id="@+id/tv_selected_location"
+                        style="@style/HudMktFieldHint"
+                        android:text="请选择收货位置" />
+
+                    <TextView
+                        style="@style/HudFieldLabel"
+                        android:layout_marginTop="14dp"
+                        android:text="运费（UEC）" />
+
+                    <EditText
+                        android:id="@+id/et_shipping_fee"
+                        style="@style/HudFieldCtl"
+                        android:layout_marginTop="6dp"
+                        android:hint="请输入运费"
+                        android:importantForAutofill="no"
+                        android:inputType="numberDecimal"
+                        android:maxLines="1" />
+
+                    <TextView
+                        style="@style/HudFieldLabel"
+                        android:layout_marginTop="14dp"
+                        android:text="收货方式 *" />
+
+                    <TextView
+                        android:id="@+id/tv_delivery_method"
+                        style="@style/HudFieldCtl"
+                        android:layout_marginTop="6dp"
+                        android:text="面交" />
+
+                    <LinearLayout style="@style/HudTotal">
+
+                        <TextView
+                            style="@style/HudTotalKey"
+                            android:text="交易总额（UEC）" />
+
+                        <TextView
+                            android:id="@+id/tv_transaction_total"
+                            style="@style/HudTotalVal"
+                            android:text="0" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 底部动作条 -->
     <LinearLayout
+        android:id="@+id/action_bar_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_gravity="bottom"
+        android:orientation="vertical">
+
+        <View style="@style/HudBarFade" />
+
+        <LinearLayout style="@style/HudActionBar">
+
+            <Button
+                android:id="@+id/btn_go_market"
+                style="@style/HudBtnPrimary"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="创建购买交易" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 冻结预览：确认后才创建交易 -->
+    <View
+        android:id="@+id/confirm_scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/hud_ui_scrim"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/confirm_sheet"
+        style="@style/HudSheet"
+        android:layout_gravity="bottom"
+        android:visibility="gone">
+
+        <View style="@style/HudSheetGrip" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:id="@+id/confirm_title"
+            style="@style/HudSheetTitle"
+            android:text="确认购买" />
+
+        <TextView
+            style="@style/HudMktSheetSub"
+            android:text="以下信息已冻结，确认后才会创建交易" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:letterSpacing="0.2"
-            android:text="SCM // ORDER DETAIL"
-            android:textColor="@color/sc_accent"
-            android:textSize="11sp" />
+            android:layout_marginTop="8dp"
+            android:orientation="vertical">
+
+            <LinearLayout
+                style="@style/HudKv"
+                android:background="@drawable/hud_mkt_kv_line_bg">
+
+                <TextView
+                    style="@style/HudKvKey"
+                    android:text="商品" />
+
+                <TextView
+                    android:id="@+id/confirm_item"
+                    style="@style/HudKvVal" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/HudKv"
+                android:background="@drawable/hud_mkt_kv_line_bg">
+
+                <TextView
+                    style="@style/HudKvKey"
+                    android:text="单价" />
+
+                <TextView
+                    android:id="@+id/confirm_price"
+                    style="@style/HudKvValNum" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/HudKv"
+                android:background="@drawable/hud_mkt_kv_line_bg">
+
+                <TextView
+                    style="@style/HudKvKey"
+                    android:text="数量" />
+
+                <TextView
+                    android:id="@+id/confirm_qty"
+                    style="@style/HudKvValNum" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/HudKv"
+                android:background="@drawable/hud_mkt_kv_line_bg">
+
+                <TextView
+                    style="@style/HudKvKey"
+                    android:text="卖家" />
+
+                <TextView
+                    android:id="@+id/confirm_seller"
+                    style="@style/HudKvVal" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/HudKv"
+                android:background="@drawable/hud_mkt_kv_line_bg">
+
+                <TextView
+                    style="@style/HudKvKey"
+                    android:text="收货" />
+
+                <TextView
+                    android:id="@+id/confirm_place"
+                    style="@style/HudKvVal" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/HudKv">
+
+                <TextView
+                    style="@style/HudKvKey"
+                    android:text="运费" />
+
+                <TextView
+                    android:id="@+id/confirm_fee"
+                    style="@style/HudKvValNum" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/HudTotal">
+
+            <TextView
+                style="@style/HudTotalKey"
+                android:text="交易总额（UEC）" />
+
+            <TextView
+                android:id="@+id/confirm_total"
+                style="@style/HudTotalVal"
+                android:text="0" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/card_bg"
-            android:orientation="horizontal"
-            android:padding="14dp">
+            android:orientation="horizontal">
 
-            <ImageView
-                android:id="@+id/iv_item"
-                android:layout_width="130dp"
-                android:layout_height="130dp"
-                android:background="@color/sc_panel"
-                android:scaleType="centerCrop" />
-
-            <LinearLayout
+            <Button
+                android:id="@+id/btn_confirm_back"
+                style="@style/HudBtn"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
                 android:layout_weight="1"
-                android:orientation="vertical">
+                android:text="返回修改" />
 
-                <TextView
-                    android:id="@+id/tv_item_name"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/sc_text"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_order_type"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="3dp"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:id="@+id/tv_price"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_quantity"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="@color/sc_text_mid"
-                    android:textSize="13sp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/card_bg"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="14dp">
-
-            <ImageView
-                android:id="@+id/iv_avatar"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@color/sc_panel2"
-                android:scaleType="centerCrop" />
-
-            <LinearLayout
+            <Button
+                android:id="@+id/btn_confirm_submit"
+                style="@style/HudBtnPrimary"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tv_nickname"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/sc_text"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:id="@+id/tv_user_status"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/tag_bg"
-                        android:fontFamily="monospace"
-                        android:paddingHorizontal="6dp"
-                        android:paddingVertical="2dp"
-                        android:textSize="10sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tv_point"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textColor="@color/sc_text_dim"
-                    android:textSize="11sp" />
-            </LinearLayout>
+                android:layout_weight="1.7"
+                android:text="确认并创建交易" />
         </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="14dp">
-
-            <TextView
-                android:id="@+id/tv_location"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/sc_text"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/tv_trade_days"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="12sp"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/tv_trade_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/container_items"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="14dp"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="14dp">
-
-            <TextView
-                android:id="@+id/tv_create_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/tv_expire_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tv_remark"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/card_bg"
-            android:padding="14dp"
-            android:textColor="@color/sc_text_mid"
-            android:textSize="13sp"
-            android:visibility="gone" />
-
-        <Button
-            android:id="@+id/btn_go_market"
-            style="?android:attr/buttonStyle"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="20dp"
-            android:backgroundTint="@color/sc_accent"
-            android:gravity="center"
-            android:minHeight="0dp"
-            android:text="前往市场"
-            android:textColor="@color/sc_ink"
-            android:textSize="15sp"
-            android:textStyle="bold" />
     </LinearLayout>
-</ScrollView>
+</FrameLayout>

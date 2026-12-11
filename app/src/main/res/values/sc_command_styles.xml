@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ScToolModule">
+        <item name="android:layout_width">0dp</item><item name="android:layout_height">88dp</item><item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/sc_module_card_bg</item><item name="android:clickable">true</item><item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item><item name="android:orientation">vertical</item><item name="android:paddingHorizontal">13dp</item><item name="android:paddingVertical">9dp</item>
+    </style>
+    <style name="ScToolGlyph"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item><item name="android:fontFamily">monospace</item><item name="android:textColor">@color/sc_accent</item><item name="android:textSize">15sp</item><item name="android:textStyle">bold</item></style>
+    <style name="ScToolTitle"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item><item name="android:layout_marginTop">3dp</item><item name="android:textColor">@color/sc_text</item><item name="android:textSize">14sp</item><item name="android:textStyle">bold</item></style>
+    <style name="ScToolDesc"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item><item name="android:layout_marginTop">1dp</item><item name="android:maxLines">1</item><item name="android:textColor">@color/sc_text_dim</item><item name="android:textSize">10sp</item></style>
+</resources>

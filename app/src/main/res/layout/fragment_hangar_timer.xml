@@ -1,362 +1,274 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/hud_screen_bg">
+    android:layout_height="match_parent">
 
-    <LinearLayout
+    <com.euedrc.bugsc.HudSpaceBackdropView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
 
-        <!-- Status banner -->
-        <LinearLayout
-            android:id="@+id/status_banner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="#556574"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="14dp">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:letterSpacing="0.15"
-                android:text="HANGAR // STATUS"
-                android:textColor="#E8FFFFFF"
-                android:textSize="11sp" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <TextView
-                android:id="@+id/tv_hangar_hint"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.1"
-                android:text="初始化中"
-                android:textColor="#ffffff"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <!-- Countdown card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/card_bg"
-            android:gravity="center"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="150dp">
 
-            <TextView
-                android:id="@+id/tv_phase"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:letterSpacing="0.15"
-                android:text="T-MINUS // NEXT TRANSITION"
-                android:textColor="@color/sc_accent"
-                android:textSize="12sp" />
+            <!-- 顶部：返回 + 页面标题 -->
+            <LinearLayout style="@style/HudTopBar">
 
-            <TextView
-                android:id="@+id/tv_countdown"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:fontFamily="monospace"
-                android:text="00:00:00"
-                android:textColor="@color/sc_text"
-                android:textSize="40sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
+                <ImageView
+                    android:id="@+id/btn_back"
+                    style="@style/HudIconBtn"
+                    android:contentDescription="返回"
+                    android:src="@drawable/hud_mkt_ic_back" />
 
-            <LinearLayout
-                android:id="@+id/countdown_digits"
+                <TextView
+                    style="@style/HudMktPageTitle"
+                    android:text="行政机库计时器" />
+            </LinearLayout>
+
+            <!-- 阶段头：当前阶段、校准状态、倒计时与五盏灯由 Compose 渲染 -->
+            <androidx.compose.ui.platform.ComposeView
+                android:id="@+id/hangar_countdown"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/digit_0"
-                    android:layout_width="34dp"
-                    android:layout_height="54dp"
-                    android:background="@drawable/digit_box_bg"
-                    android:fontFamily="monospace"
-                    android:gravity="center"
-                    android:text="0"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="30sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/digit_1"
-                    android:layout_width="34dp"
-                    android:layout_height="54dp"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/digit_box_bg"
-                    android:fontFamily="monospace"
-                    android:gravity="center"
-                    android:text="0"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="30sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="16dp"
-                    android:layout_height="54dp"
-                    android:fontFamily="monospace"
-                    android:gravity="center"
-                    android:text=":"
-                    android:textColor="@color/sc_text_mid"
-                    android:textSize="28sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/digit_2"
-                    android:layout_width="34dp"
-                    android:layout_height="54dp"
-                    android:background="@drawable/digit_box_bg"
-                    android:fontFamily="monospace"
-                    android:gravity="center"
-                    android:text="0"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="30sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/digit_3"
-                    android:layout_width="34dp"
-                    android:layout_height="54dp"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/digit_box_bg"
-                    android:fontFamily="monospace"
-                    android:gravity="center"
-                    android:text="0"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="30sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="16dp"
-                    android:layout_height="54dp"
-                    android:fontFamily="monospace"
-                    android:gravity="center"
-                    android:text=":"
-                    android:textColor="@color/sc_text_mid"
-                    android:textSize="28sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/digit_4"
-                    android:layout_width="34dp"
-                    android:layout_height="54dp"
-                    android:background="@drawable/digit_box_bg"
-                    android:fontFamily="monospace"
-                    android:gravity="center"
-                    android:text="0"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="30sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/digit_5"
-                    android:layout_width="34dp"
-                    android:layout_height="54dp"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/digit_box_bg"
-                    android:fontFamily="monospace"
-                    android:gravity="center"
-                    android:text="0"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="30sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                android:layout_marginTop="4dp" />
 
             <TextView
                 android:id="@+id/tv_helper"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="12sp" />
-        </LinearLayout>
+                style="@style/HudMktCaption"
+                android:layout_marginTop="8dp" />
 
-        <!-- Lights card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="14dp">
-
+            <!-- 提醒 -->
             <LinearLayout
-                android:id="@+id/lights_row"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                style="@style/HudCard"
+                android:layout_marginTop="12dp">
 
-                <FrameLayout
-                    android:id="@+id/light_0"
-                    android:layout_width="0dp"
-                    android:layout_height="60dp"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1" />
+                <LinearLayout style="@style/HudGroupTitle">
 
-                <FrameLayout
-                    android:id="@+id/light_1"
-                    android:layout_width="0dp"
-                    android:layout_height="60dp"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1" />
+                    <TextView
+                        style="@style/HudGroupTitleText"
+                        android:text="提醒" />
 
-                <FrameLayout
-                    android:id="@+id/light_2"
-                    android:layout_width="0dp"
-                    android:layout_height="60dp"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1" />
+                    <Button
+                        android:id="@+id/btn_main"
+                        style="@style/HudMktLinkButton"
+                        android:layout_gravity="end"
+                        android:text="添加闹钟" />
+                </LinearLayout>
 
-                <FrameLayout
-                    android:id="@+id/light_3"
-                    android:layout_width="0dp"
-                    android:layout_height="60dp"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1" />
+                <LinearLayout
+                    android:id="@+id/row_alarm_5"
+                    style="@style/HudRow">
 
-                <FrameLayout
-                    android:id="@+id/light_4"
-                    android:layout_width="0dp"
-                    android:layout_height="60dp"
-                    android:layout_weight="1" />
+                    <ImageView
+                        style="@style/HudTile"
+                        android:contentDescription=""
+                        android:src="@drawable/hud_mkt_ic_bell" />
+
+                    <LinearLayout style="@style/HudRowMain">
+
+                        <TextView
+                            style="@style/HudRowTitle"
+                            android:text="提前 5 分钟" />
+
+                        <TextView
+                            style="@style/HudRowDesc"
+                            android:text="行政机库开启前 5 分钟提醒" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/HudChev"
+                        android:contentDescription="" />
+                </LinearLayout>
+
+                <View style="@style/HudDivider" />
+
+                <LinearLayout
+                    android:id="@+id/row_alarm_30"
+                    style="@style/HudRow">
+
+                    <ImageView
+                        style="@style/HudTile"
+                        android:contentDescription=""
+                        android:src="@drawable/hud_mkt_ic_bell" />
+
+                    <LinearLayout style="@style/HudRowMain">
+
+                        <TextView
+                            style="@style/HudRowTitle"
+                            android:text="提前 30 分钟" />
+
+                        <TextView
+                            style="@style/HudRowDesc"
+                            android:text="行政机库开启前 30 分钟提醒" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/HudChev"
+                        android:contentDescription="" />
+                </LinearLayout>
+
+                <View style="@style/HudDivider" />
+
+                <LinearLayout
+                    android:id="@+id/row_alarm_custom"
+                    style="@style/HudRow">
+
+                    <ImageView
+                        style="@style/HudTile"
+                        android:contentDescription=""
+                        android:src="@drawable/hud_mkt_ic_clock" />
+
+                    <LinearLayout style="@style/HudRowMain">
+
+                        <TextView
+                            style="@style/HudRowTitle"
+                            android:text="自定义分钟数" />
+
+                        <TextView
+                            style="@style/HudRowDesc"
+                            android:text="输入任意提前量" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/HudChev"
+                        android:contentDescription="" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 同步时间 -->
+            <LinearLayout
+                style="@style/HudCard"
+                android:layout_marginTop="10dp">
+
+                <LinearLayout
+                    android:id="@+id/btn_sync"
+                    style="@style/HudRow">
+
+                    <ImageView
+                        style="@style/HudTile"
+                        android:contentDescription=""
+                        android:src="@drawable/hud_mkt_ic_refresh" />
+
+                    <LinearLayout style="@style/HudRowMain">
+
+                        <TextView
+                            style="@style/HudRowTitle"
+                            android:text="同步时间" />
+
+                        <TextView
+                            style="@style/HudRowDesc"
+                            android:text="与服务器时间对齐，校准倒计时" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/HudChev"
+                        android:contentDescription="" />
+                </LinearLayout>
             </LinearLayout>
 
             <TextView
-                android:id="@+id/tv_tip"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="自动倒计时与自动变灯进行中"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <!-- Actions card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="14dp">
-
-            <Button
-                android:id="@+id/btn_main"
-                style="?android:attr/buttonStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:backgroundTint="@color/sc_accent"
-                android:letterSpacing="0.1"
-                android:text="添加闹钟"
-                android:textColor="@color/sc_ink"
-                android:textSize="15sp" />
-
-            <Button
-                android:id="@+id/btn_sync"
-                style="?android:attr/buttonStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:backgroundTint="@color/sc_ok"
-                android:letterSpacing="0.1"
-                android:text="同步时间"
-                android:textColor="@color/sc_ink"
-                android:textSize="15sp" />
-
-            <TextView
                 android:id="@+id/tv_sync_info"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/HudMktCaption"
+                android:layout_marginStart="2dp"
                 android:layout_marginTop="8dp"
-                android:textColor="@color/sc_ok"
-                android:textSize="12sp" />
+                android:layout_marginEnd="2dp" />
+
+            <!-- 灯序校准 -->
+            <LinearLayout
+                style="@style/HudCard"
+                android:layout_marginTop="12dp">
+
+                <LinearLayout style="@style/HudGroupTitle">
+
+                    <TextView
+                        style="@style/HudGroupTitleText"
+                        android:text="灯序校准" />
+
+                    <TextView
+                        style="@style/HudPill"
+                        android:layout_gravity="end"
+                        android:text="手动校准" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/HudHint"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="14dp"
+                    android:text="点选灯色，保存后按 24/12/5 分钟规则推演。" />
+
+                <TextView
+                    style="@style/HudFieldLabel"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="14dp"
+                    android:text="校准码" />
+
+                <LinearLayout
+                    style="@style/HudFieldCtl"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginEnd="14dp">
+
+                    <EditText
+                        android:id="@+id/et_calibration_input"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:fontFamily="monospace"
+                        android:gravity="top|start"
+                        android:hint="粘贴 CAL| 开头的校准码"
+                        android:importantForAutofill="no"
+                        android:inputType="textMultiLine"
+                        android:maxLines="4"
+                        android:minLines="2"
+                        android:textColor="@color/hud_text_1"
+                        android:textColorHint="@color/hud_text_3"
+                        android:textSize="13sp" />
+
+                    <Button
+                        android:id="@+id/btn_apply_cal"
+                        style="@style/HudMktMiniButton"
+                        android:layout_marginStart="8dp"
+                        android:text="应用校准码" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="14dp"
+                    android:layout_marginBottom="14dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_share_cal"
+                        style="@style/HudMktCompactButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="复制校准码" />
+
+                    <Button
+                        android:id="@+id/btn_manual"
+                        style="@style/HudMktPrimaryCompactButton"
+                        android:layout_width="0dp"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1.7"
+                        android:text="手动校准" />
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
-
-        <!-- Calibration card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="24dp"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="14dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.08"
-                android:text="校准码 · CAL"
-                android:textColor="@color/sc_text"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="分享会生成 CAL 码；粘贴后可按同一锚点快速对齐"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/btn_share_cal"
-                style="?android:attr/buttonStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:backgroundTint="@color/sc_accent"
-                android:letterSpacing="0.1"
-                android:text="生成并复制校准码"
-                android:textColor="@color/sc_ink"
-                android:textSize="14sp" />
-
-            <EditText
-                android:id="@+id/et_calibration_input"
-                android:layout_width="match_parent"
-                android:layout_height="160dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/input_bg"
-                android:fontFamily="monospace"
-                android:gravity="top"
-                android:hint="粘贴 CAL| 开头的校准码"
-                android:inputType="textMultiLine"
-                android:padding="12dp"
-                android:textColor="@color/sc_accent"
-                android:textColorHint="@color/sc_text_dim"
-                android:textSize="13sp" />
-
-            <Button
-                android:id="@+id/btn_apply_cal"
-                style="?android:attr/buttonStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:backgroundTint="@color/sc_warn"
-                android:letterSpacing="0.1"
-                android:text="粘贴并校准"
-                android:textColor="@color/sc_ink"
-                android:textSize="14sp" />
-        </LinearLayout>
-
-    </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</FrameLayout>

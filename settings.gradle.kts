@@ -21,4 +21,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "SCMobiGlas"
 include(":app")
- 
+include(":shared")
+include(":composeApp")
+
+include(":sharedUi")

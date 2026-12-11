@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "巴努交易清单 (Banu Chapo Esumbo / Wikelo Trade List)",
-    "version": "4.8.0 LIVE V1",
-    "data_source": "Alpha 4.8.0 PTU 11817467, 83个(含已禁用)巴奴收集任务",
+    "version": "4.10.0 LIVE V1",
+    "data_source": "Alpha 4.10.0 PTU 12456044, 86个(含已禁用)巴奴收集任务",
     "author": "Bilibili @Kitsune泛星际报 / RSI @KitsuneTvT",
     "field_notes": {
       "name_en": "任务名字(原文)",
@@ -14,7 +14,7 @@
       "available": "false 表示原图黑色遮盖=当前版本不可用",
       "materials": "所需材料 [{name_cn, qty, unit}]，unit默认为个，qty=null 表示原图数量未能确认",
       "reputation": "{reward, required_tier}; reward=完成可获声望经验(数字), required_tier=接取所需声望等级(1/2/3)",
-      "new_this_version": "本版本(4.8)新增",
+      "new_this_version": "当前图中标注为本版本新增",
       "notes": "备注"
     }
   },
@@ -31,7 +31,7 @@
     "官方未对任务分类；category 中文小分类仅为本图查找方便，非游戏内官方名。"
   ],
   "needs_verification": [
-    "所有材料数量已补全(无 qty:null)，声望经验也已补全(reward 不再为 null)。",
+    "图中以问号标注的声望奖励保留为 reward:null；其余可辨识材料数量均已补全。",
     "石英组、DCP组依原图判断为黑遮(available=false)，请对照游戏内确认。"
   ],
   "prerequisites": [
@@ -43,13 +43,14 @@
     { "name_en": "Fortune ship for you", "name_cn": "给你的财运飞船", "branch": "vehicle", "category": "0-4", "available": true, "reward_item": "财富 (Fortune)", "favor_cost": 3, "materials": [{ "name_cn": "人情", "qty": 3 }, { "name_cn": "科力晶(纯)", "qty": 1 }], "reputation": { "reward": 30, "required_tier": null } },
     { "name_en": "Noxy Mod", "name_cn": "Nox改版", "branch": "vehicle", "category": "0-4", "available": true, "reward_item": "NOX", "favor_cost": 4, "materials": [{ "name_cn": "人情", "qty": 4 }], "reputation": { "reward": 20, "required_tier": null } },
     { "name_en": "Pulse Plus", "name_cn": "脉冲升级版", "branch": "vehicle", "category": "0-4", "available": true, "reward_item": "脉冲 (Pulse)", "favor_cost": 4, "materials": [{ "name_cn": "人情", "qty": 4 }], "reputation": { "reward": 20, "required_tier": null } },
-    { "name_en": "Make a Ursa Mod", "name_cn": "制造大熊改改版", "branch": "vehicle", "category": "0-4", "available": true, "reward_item": "医疗大熊 (Ursa Medivac)", "favor_cost": 4, "materials": [{ "name_cn": "人情", "qty": 4 }, { "name_cn": "烁迪银矿石", "qty": 20 }, { "name_cn": "杰金矿石", "qty": 20 }], "reputation": { "reward": 20, "required_tier": null } },
-    { "name_en": "Peregrine Wikelo Mod", "name_cn": "游隼维克洛改版", "branch": "vehicle", "category": "0-4", "available": true, "new_this_version": true, "reward_item": "L-22头狼", "favor_cost": 0, "materials": [{ "name_cn": "Metamaterial Test #146", "qty": 1 }], "reputation": { "reward": 30, "required_tier": null }, "notes": "本版本新增" },
-    { "name_en": "Prospects Look Good", "name_cn": "勘探者看起来不错", "branch": "vehicle", "category": "5-8", "available": true, "reward_item": "勘探者 (Prospector)", "favor_cost": 6, "materials": [{ "name_cn": "人情", "qty": 6 }, { "name_cn": "科力晶", "qty": 20 }, { "name_cn": "烁迪银矿石", "qty": 30 }, { "name_cn": "杰金矿石", "qty": 40 }, { "name_cn": "科力晶(纯)", "qty": 1 }], "reputation": { "reward": 30, "required_tier": null } },
-    { "name_en": "Spirit Cargo mod", "name_cn": "星灵的货运改版", "branch": "vehicle", "category": "5-8", "available": true, "reward_item": "C1 (Spirit C1)", "favor_cost": 8, "materials": [{ "name_cn": "人情", "qty": 8 }, { "name_cn": "塔维因战争服役徽记(完好)", "qty": 1 }], "reputation": { "reward": 30, "required_tier": null } },
-    { "name_en": "Ready For RAFT?", "name_cn": "准备好要木筏了?", "branch": "vehicle", "category": "5-8", "available": true, "reward_item": "木筏 (RAFT)", "favor_cost": 8, "materials": [{ "name_cn": "人情", "qty": 8 }, { "name_cn": "被辐射的瓦拉卡蠕虫牙(成年)", "qty": 20 }, { "name_cn": "被辐射的瓦拉卡蠕虫牙(幼年)", "qty": 20 }, { "name_cn": "被辐射的寇骈犬角", "qty": 20 }, { "name_cn": "被辐射的瓦拉卡蠕虫珍珠(AAA)", "qty": 1 }], "reputation": { "reward": 30, "required_tier": null } },
-    { "name_en": "Most Special Wolf", "name_cn": "最特殊的狼", "branch": "vehicle", "category": "5-8", "available": true, "reward_item": "L-21狼军 + [幽影护甲]午夜限光 + [菲涅尔]深氧", "favor_cost": null, "materials": [], "reputation": { "reward": null, "required_tier": 2 }, "notes": "需要维克洛2级声望(阈值340), 仅可完成一次。原图材料未单列。" },
-    { "name_en": "Peregrine Wikelo Mod", "name_cn": "游隼的维克洛改版", "branch": "vehicle", "category": "5-8", "available": true, "reward_item": "游隼 (Peregrine)", "favor_cost": 4, "materials": [{ "name_cn": "人情", "qty": 4 }, { "name_cn": "DCHS-05 轨道定位计算板", "qty": 1 }], "reputation": { "reward": 30, "required_tier": null } },
+    { "name_en": "Extra Special Wolf", "name_cn": "格外特别的狼", "branch": "vehicle", "category": "0-4", "available": true, "reward_item": "L-22头狼", "favor_cost": 0, "materials": [{ "name_cn": "Metamaterial Test #146", "qty": 1 }], "reputation": { "reward": null, "required_tier": null }, "notes": "需要使用蓝图合成材料。" },
+    { "name_en": "Clipper Flight Now", "name_cn": "快帆立即起飞", "branch": "vehicle", "category": "0-4", "available": true, "new_this_version": true, "reward_item": "快帆 (Clipper)", "favor_cost": 0, "materials": [{ "name_cn": "Metamaterial Test #152", "qty": 1 }], "reputation": { "reward": null, "required_tier": null }, "notes": "4.9新增；需要使用蓝图合成材料。" },
+    { "name_en": "Make a Ursa Mod", "name_cn": "制造大熊改改版", "branch": "vehicle", "category": "4-8", "available": true, "reward_item": "医疗大熊 (Ursa Medivac)", "favor_cost": 4, "materials": [{ "name_cn": "人情", "qty": 4 }, { "name_cn": "烁迪银矿石", "qty": 20 }, { "name_cn": "杰金矿石", "qty": 20 }], "reputation": { "reward": 20, "required_tier": null } },
+    { "name_en": "Peregrine Wikelo Mod", "name_cn": "游隼的维克洛改版", "branch": "vehicle", "category": "4-8", "available": true, "reward_item": "游隼 (Peregrine)", "favor_cost": 4, "materials": [{ "name_cn": "人情", "qty": 4 }, { "name_cn": "DCHS-05 轨道定位计算板", "qty": 1 }], "reputation": { "reward": 30, "required_tier": null } },
+    { "name_en": "Prospects Look Good", "name_cn": "勘探者看起来不错", "branch": "vehicle", "category": "4-8", "available": true, "reward_item": "勘探者 (Prospector)", "favor_cost": 6, "materials": [{ "name_cn": "人情", "qty": 6 }, { "name_cn": "科力晶", "qty": 20 }, { "name_cn": "烁迪银矿石", "qty": 30 }, { "name_cn": "杰金矿石", "qty": 40 }, { "name_cn": "科力晶(纯)", "qty": 1 }], "reputation": { "reward": 30, "required_tier": null } },
+    { "name_en": "Spirit Cargo mod", "name_cn": "星灵的货运改版", "branch": "vehicle", "category": "4-8", "available": true, "reward_item": "C1 (Spirit C1)", "favor_cost": 8, "materials": [{ "name_cn": "人情", "qty": 8 }, { "name_cn": "塔维因战争服役徽记(完好)", "qty": 1 }], "reputation": { "reward": 30, "required_tier": null } },
+    { "name_en": "Ready For RAFT?", "name_cn": "准备好要木筏了?", "branch": "vehicle", "category": "4-8", "available": true, "reward_item": "木筏 (RAFT)", "favor_cost": 8, "materials": [{ "name_cn": "人情", "qty": 8 }, { "name_cn": "被辐射的瓦拉卡蠕虫牙(成年)", "qty": 20 }, { "name_cn": "被辐射的瓦拉卡蠕虫牙(幼年)", "qty": 20 }, { "name_cn": "被辐射的寇骈犬角", "qty": 20 }, { "name_cn": "被辐射的瓦拉卡蠕虫珍珠(AAA)", "qty": 1 }], "reputation": { "reward": 30, "required_tier": null } },
+    { "name_en": "Most Special Wolf", "name_cn": "最特殊的狼", "branch": "vehicle", "category": "4-8", "available": true, "reward_item": "L-21狼军 + [幽影护甲]午夜限光 + [菲涅尔]深氧", "favor_cost": 5, "materials": [{ "name_cn": "人情", "qty": 5 }], "reputation": { "reward": null, "required_tier": 2 }, "notes": "需要维克洛2级声望(阈值340)，仅可完成一次。" },
     { "name_en": "Zeus Special", "name_cn": "宙斯特别版", "branch": "vehicle", "category": "10", "available": true, "reward_item": "宙斯ES (Zeus ES)", "favor_cost": 10, "materials": [{ "name_cn": "人情", "qty": 10 }, { "name_cn": "地球联合帝国(UEE)六排勋章(完好)", "qty": 2 }], "reputation": { "reward": 30, "required_tier": null } },
     { "name_en": "RSI Meteor Mod", "name_cn": "RSI流星改版", "branch": "vehicle", "category": "10", "available": true, "reward_item": "流星 (Meteor)", "favor_cost": 10, "materials": [{ "name_cn": "人情", "qty": 10 }, { "name_cn": "王牌 截击者 头盔", "qty": 5 }, { "name_cn": "大型遗物碎片(完好)", "qty": 1 }, { "name_cn": "剜度金属", "qty": 10 }, { "name_cn": "剜度甲片", "qty": 10 }], "reputation": { "reward": 30, "required_tier": null } },
     { "name_en": "Where Wolf? Here Wolf", "name_cn": "狼在哪? 狼在这", "branch": "vehicle", "category": "10", "available": true, "reward_item": "L-21狼隐", "favor_cost": 10, "materials": [{ "name_cn": "人情", "qty": 10 }, { "name_cn": "大型遗物碎片(完好)", "qty": 1 }, { "name_cn": "剜度甲片", "qty": 10 }, { "name_cn": "剜度金属", "qty": 10 }], "reputation": { "reward": 30, "required_tier": null } },
@@ -58,7 +59,7 @@
     { "name_en": "What is Terrapin?", "name_cn": "什么是水龟?", "branch": "vehicle", "category": "15-16", "available": true, "reward_item": "医疗水龟 (Terrapin Medic)", "favor_cost": 15, "materials": [{ "name_cn": "人情", "qty": 15 }, { "name_cn": "联科发安全驱动器", "qty": 10 }, { "name_cn": "塔维因战争服役徽记(完好)", "qty": 1 }], "reputation": { "reward": 100, "required_tier": null } },
     { "name_en": "Firebird Mod", "name_cn": "火鸟改版", "branch": "vehicle", "category": "15-16", "available": true, "reward_item": "火鸟 (Firebird)", "favor_cost": 15, "materials": [{ "name_cn": "人情", "qty": 15 }, { "name_cn": "政府制图局勋章(完好)", "qty": 1 }, { "name_cn": "DCHS-05 轨道定位计算板", "qty": 4 }, { "name_cn": "王牌 截击者 头盔", "qty": 3 }], "reputation": { "reward": 100, "required_tier": null } },
     { "name_en": "Build a Mod Scorpius", "name_cn": "制造天蝎座改版", "branch": "vehicle", "category": "15-16", "available": true, "reward_item": "天蝎 (Scorpius)", "favor_cost": 15, "materials": [{ "name_cn": "人情", "qty": 15 }, { "name_cn": "塔维因战争服役徽记(完好)", "qty": 1 }, { "name_cn": "DCHS-05 轨道定位计算板", "qty": 4 }], "reputation": { "reward": 100, "required_tier": null } },
-    { "name_en": "Wikelo Navy F7", "name_cn": "维克洛的海军F7", "branch": "vehicle", "category": "15-16", "available": true, "reward_item": "超黄II (F7A Hornet Mk II)", "favor_cost": 16, "materials": [{ "name_cn": "人情", "qty": 16 }, { "name_cn": "王牌 截击者 头盔", "qty": 5 }, { "name_cn": "DCHS-05 轨道定位计算板", "qty": 3 }, { "name_cn": "政府制图局勋章(完好)", "qty": 1 }], "reputation": { "reward": 100, "required_tier": null } },
+    { "name_en": "Wikelo Navy F7", "name_cn": "维克洛的海军F7", "branch": "vehicle", "category": "15-16", "available": true, "reward_item": "超黄II (F7C-M Super Hornet Mk II)", "favor_cost": 16, "materials": [{ "name_cn": "人情", "qty": 16 }, { "name_cn": "王牌 截击者 头盔", "qty": 5 }, { "name_cn": "DCHS-05 轨道定位计算板", "qty": 3 }, { "name_cn": "政府制图局勋章(完好)", "qty": 1 }], "reputation": { "reward": 100, "required_tier": null } },
     { "name_en": "Guardian take down ship", "name_cn": "守护者击落飞船", "branch": "vehicle", "category": "20-30", "available": true, "reward_item": "守护者Q (Guardian QI)", "favor_cost": 25, "materials": [{ "name_cn": "人情", "qty": 25 }, { "name_cn": "被辐射的瓦拉卡蠕虫珍珠(AA)", "qty": 15 }, { "name_cn": "DCHS-05 轨道定位计算板", "qty": 15 }, { "name_cn": "地球联合帝国(UEE)六排勋章(完好)", "qty": 2 }], "reputation": { "reward": 100, "required_tier": null }, "notes": "AA/AAA: 红色辉光的更稀有" },
     { "name_en": "Zeus Cargo Special", "name_cn": "宙斯货运特别版", "branch": "vehicle", "category": "20-30", "available": true, "reward_item": "宙斯CL (Zeus CL)", "favor_cost": 20, "materials": [{ "name_cn": "人情", "qty": 20 }, { "name_cn": "王牌 截击者 头盔", "qty": 10 }, { "name_cn": "科力晶", "qty": 15 }, { "name_cn": "科力晶(纯)", "qty": 2 }], "reputation": { "reward": 100, "required_tier": null } },
     { "name_en": "More than a Max", "name_cn": "比最多还多", "branch": "vehicle", "category": "20-30", "available": true, "reward_item": "星枪MAX (Starlancer MAX)", "favor_cost": 30, "materials": [{ "name_cn": "人情", "qty": 30 }, { "name_cn": "王牌 截击者 头盔", "qty": 10 }, { "name_cn": "科力晶(纯)", "qty": 3 }, { "name_cn": "被辐射的瓦拉卡蠕虫珍珠(AAA)", "qty": 3 }], "reputation": { "reward": 250, "required_tier": null } },
@@ -135,7 +136,10 @@
     { "name_en": "Red Fight Armor", "name_cn": "红色战斗护甲", "branch": "other", "category": "猩红", "available": true, "reward_item": "蒙德【猩红迷彩】", "favor_cost": 3, "materials": [{ "name_cn": "人情", "qty": 3 }, { "name_cn": "萨达瑞晶", "qty": 10 }, { "name_cn": "蒙德(原版)全套", "qty": 1 }, { "name_cn": "典狱长背包(纪元)", "qty": 1 }], "reputation": { "reward": 10, "required_tier": null } },
     { "name_en": "Red Fight Shotgun", "name_cn": "红色战斗霰弹枪", "branch": "other", "category": "猩红", "available": true, "reward_item": "R97【猩红迷彩】", "favor_cost": 3, "materials": [{ "name_cn": "人情", "qty": 3 }, { "name_cn": "萨达瑞晶", "qty": 10 }, { "name_cn": "R97", "qty": 1 }], "reputation": { "reward": 10, "required_tier": null } },
 
-    { "name_en": "Your best shot", "name_cn": "Your best shot", "branch": "other", "category": "支配", "available": true, "new_this_version": true, "reward_item": "绝杀步枪【支配*迷彩】", "favor_cost": 2, "materials": [{ "name_cn": "人情", "qty": 2 }, { "name_cn": "绝杀步枪", "qty": 1 }, { "name_cn": "过期量子燃料罐", "qty": 1 }], "reputation": { "reward": 10, "required_tier": null } },
-    { "name_en": "Suit Up Take Off", "name_cn": "Suit Up Take Off", "branch": "other", "category": "支配", "available": true, "new_this_version": true, "reward_item": "顺风飞行服【支配*迷彩】", "favor_cost": 1, "materials": [{ "name_cn": "人情", "qty": 1 }, { "name_cn": "过期量子燃料罐", "qty": 1 }, { "name_cn": "【顺风】飞行服", "qty": 1 }, { "name_cn": "【顺风】飞行头盔", "qty": 1 }], "reputation": { "reward": 10, "required_tier": null } }
+    { "name_en": "Your best shot", "name_cn": "你最好的一击", "branch": "other", "category": "统御", "available": true, "reward_item": "绝杀步枪【统御迷彩】", "favor_cost": 2, "materials": [{ "name_cn": "人情", "qty": 2 }, { "name_cn": "绝杀步枪", "qty": 1 }, { "name_cn": "过期量子燃料罐", "qty": 1 }], "reputation": { "reward": 10, "required_tier": null } },
+    { "name_en": "Suit Up Take Off", "name_cn": "整装待发", "branch": "other", "category": "统御", "available": true, "reward_item": "顺风飞行服【统御迷彩】", "favor_cost": 1, "materials": [{ "name_cn": "人情", "qty": 1 }, { "name_cn": "过期量子燃料罐", "qty": 1 }, { "name_cn": "【顺风】飞行服", "qty": 1 }, { "name_cn": "【顺风】飞行头盔", "qty": 1 }], "reputation": { "reward": 10, "required_tier": null } },
+
+    { "name_en": "Too Much Gun", "name_cn": "太多枪了", "branch": "other", "category": "超重", "available": true, "reward_item": "世仇重机枪【雪地迷彩】", "favor_cost": 1, "materials": [{ "name_cn": "人情", "qty": 1 }, { "name_cn": "世仇重机枪", "qty": 1 }], "reputation": { "reward": 10, "required_tier": null } },
+    { "name_en": "Heavy And Bright", "name_cn": "又重又亮", "branch": "other", "category": "超重", "available": true, "reward_item": "BUL-H4超重甲套装【雪地迷彩】", "favor_cost": 1, "materials": [{ "name_cn": "人情", "qty": 1 }, { "name_cn": "BUL-H4超重甲全套", "qty": 1 }], "reputation": { "reward": 10, "required_tier": null } }
   ]
 }

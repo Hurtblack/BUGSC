@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "巴努材料清单 (Banu Material List)",
-    "version": "4.8.0 LIVE V1",
-    "data_source": "Alpha 4.8.0 PTU 11817467, 83个巴努收集任务",
+    "version": "4.10.0 LIVE V1",
+    "data_source": "Alpha 4.10.0 PTU 12456044, 86个(含已禁用)巴努收集任务",
     "author": "Bilibili @Kitsune泛星际报 / RSI @KitsuneTvT",
     "note": "获得方式仅作'正常获取途径'参考，不涵盖所有方式（战利品箱随机性高）。",
     "field_notes": {
@@ -43,6 +43,9 @@
     { "name_en": "Vanduul plating", "name_cn": "剜度甲片", "category": "wikelo_vehicle", "acquisition": ["QV空间站 小行星墓地/剜度尸体"] },
     { "name_en": "Savrilium", "name_cn": "萨维里金属", "category": "wikelo_vehicle", "acquisition": ["碎石者 小行星船矿之一"] },
     { "name_en": "Metamaterial Test #146", "name_cn": "-", "category": "wikelo_vehicle", "acquisition": ["蓝图合成"], "synthesis": "2scu的900Q钛 + 2scu的900Q愈金 + 4个约曼迪眼" },
+    { "name_en": "Metamaterial Test #152", "name_cn": "-", "category": "wikelo_vehicle", "acquisition": ["L-22头狼兑换任务获取蓝图", "蓝图合成"], "synthesis": "0.5scu的700Q稀钛铁 + 0.3scu的800Q欧拉特" },
+    { "name_en": "Stileron", "name_cn": "稀钛铁", "category": "wikelo_vehicle", "acquisition": ["采矿"] },
+    { "name_en": "Ouratite", "name_cn": "欧拉特", "category": "wikelo_vehicle", "acquisition": ["采矿"] },
     { "name_en": "Titanium", "name_cn": "钛", "category": "wikelo_vehicle", "acquisition": ["采矿", "购买(无品质)", "赏金打捞"] },
     { "name_en": "Riccite", "name_cn": "愈金", "category": "wikelo_vehicle", "acquisition": ["采矿", "赏金打捞"] },
 
@@ -99,6 +102,8 @@
     { "name_en": "Killshot Rifle", "name_cn": "绝杀步枪", "category": "wikelo_other", "acquisition": ["尼克斯[碎刀帮]控制地点 拾取"] },
     { "name_en": "Expired Quantanium Fuel Canister", "name_cn": "过期量子燃料罐", "category": "wikelo_other", "acquisition": ["战术打金桌 QV开采空间站 货物室A"] },
     { "name_en": "Tailwind Flight Suit", "name_cn": "[顺风]飞行服", "category": "wikelo_other", "acquisition": ["战术打金桌 QV开采空间站 橙色战利品箱子", "蓝图制作"] },
-    { "name_en": "Tailwind Flight Helmet", "name_cn": "[顺风]飞行头盔", "category": "wikelo_other", "acquisition": ["战术打金桌 QV开采空间站 橙色战利品箱子", "蓝图制作"] }
+    { "name_en": "Tailwind Flight Helmet", "name_cn": "[顺风]飞行头盔", "category": "wikelo_other", "acquisition": ["战术打金桌 QV开采空间站 橙色战利品箱子", "蓝图制作"] },
+    { "name_en": "Vendetta HMG", "name_cn": "世仇重机枪", "category": "wikelo_other", "acquisition": ["围攻奥里森最终 Boss 战后及奖励箱"] },
+    { "name_en": "BUL-H4", "name_cn": "BUL-H4超重甲全套", "category": "wikelo_other", "acquisition": ["围攻奥里森最终 Boss 战后及奖励箱"] }
   ]
 }

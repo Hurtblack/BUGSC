@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 任务查询列表行（沿用 item_mission_query.xml 的既有 id，样式改为改版设计系统） -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="14dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="11dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/mission_title"
+            style="@style/HudBpListTitle" />
+
+        <TextView
+            android:id="@+id/mission_reward"
+            style="@style/HudBpListReward" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/mission_context"
+        style="@style/HudBpListMeta" />
+
+    <TextView
+        android:id="@+id/mission_sharing"
+        style="@style/HudBpListFlag" />
+</LinearLayout>

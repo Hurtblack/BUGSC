@@ -17,10 +17,11 @@ SCM 数据导出工具(后台维护脚本)。
 """
 import argparse, json, os, ssl, sys, time, urllib.request
 
-BASE = "https://origin.flowcld.top/app-api"
+BASE = "https://flowcld.xyz/app-api"
 HEADERS = {"User-Agent": "Mozilla/5.0", "Accept": "application/json", "tenant-id": "1"}
 PAGE_SIZE = 100
 SLEEP = 0.2  # 友好限速,别给源站压力
+RETRY = 5
 
 # SCM 物品分类 id（来自 /product/items/category-list 的全部 id）
 CATEGORY_IDS = [1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,21,22,23,24,25,26,27,31,32,33,34,
@@ -33,20 +34,24 @@ _SSL.verify_mode = ssl.CERT_NONE
 
 
 def _get(url):
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=20, context=_SSL) as r:
-        return json.loads(r.read().decode("utf-8"))
+    last_error = None
+    for attempt in range(RETRY):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=30, context=_SSL) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as error:  # noqa: BLE001 - maintenance script must retry transient TLS failures
+            last_error = error
+            if attempt + 1 < RETRY:
+                time.sleep(1.5 * (attempt + 1))
+    raise last_error
 
 
 def fetch_category(cid):
     out, page = [], 1
     while True:
         url = f"{BASE}/product/items/search-list?categoryId={cid}&pageNo={page}&pageSize={PAGE_SIZE}"
-        try:
-            d = _get(url)
-        except Exception as e:
-            print(f"  [cat {cid} page {page}] 错误: {e}", file=sys.stderr)
-            break
+        d = _get(url)
         data = d.get("data") or {}
         lst = data.get("list") or []
         out.extend(lst)

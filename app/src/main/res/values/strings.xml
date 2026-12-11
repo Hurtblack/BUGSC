@@ -1,4 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="scm_home_url" translatable="false">https://flowcld.xyz/</string>
+    <string name="scm_starmap_url" translatable="false">https://flowcld.xyz/starmap</string>
     <string name="app_name">SCMobiGlas</string>
+    <string name="agent_header_title">AGENT // MODEL</string>
+    <string name="agent_deepseek_settings_title">模型服务设置</string>
+    <string name="agent_provider_label">模型服务商</string>
+    <string name="agent_provider_deepseek">DeepSeek（默认）</string>
+    <string name="agent_provider_kimi">Kimi / Moonshot</string>
+    <string name="agent_provider_mimo">小米 MiMo</string>
+    <string name="agent_provider_custom">自定义 OpenAI 兼容接口</string>
+    <string name="agent_api_key_label">API Key</string>
+    <string name="agent_api_key_hint">sk-...</string>
+    <string name="agent_model_label">模型</string>
+    <string name="agent_model_hint">自定义模型 ID</string>
+    <string name="agent_base_url_label">Base URL</string>
+    <string name="agent_base_url_hint">https://api.example.com/v1</string>
+    <string name="agent_auth_label">鉴权方式</string>
+    <string name="agent_auth_bearer">Authorization: Bearer</string>
+    <string name="agent_auth_api_key">api-key Header</string>
+    <string name="agent_model_flash">deepseek-v4-flash</string>
+    <string name="agent_model_pro">deepseek-v4-pro</string>
+    <string name="agent_test_connection">测试连接</string>
+    <string name="agent_save">保存</string>
+    <string name="agent_settings">设置模型</string>
+    <string name="agent_input_hint">询问船只、矿物、蓝图、任务…</string>
+    <string name="agent_input_config_hint">请先设置模型 API Key</string>
+    <string name="agent_send">发送</string>
+    <string name="agent_stop">停止</string>
+    <string name="agent_history">历史</string>
+    <string name="agent_history_recent_sessions">最近 %1$d 个会话</string>
+    <string name="agent_history_empty">暂无历史对话</string>
+    <string name="agent_history_restored">已恢复历史对话</string>
+    <string name="agent_cancel">取消</string>
+    <string name="agent_new_chat">新对话</string>
+    <string name="agent_new_chat_started">已开启新对话</string>
+    <string name="agent_status_deepseek">MobiGuide · AI</string>
+    <string name="agent_settings_saved">已保存模型设置</string>
+    <string name="agent_test_success">上次连接测试成功</string>
+    <string name="agent_test_failure">上次连接测试失败</string>
+    <string name="agent_test_not_tested">尚未测试连接</string>
+    <string name="agent_test_running">连接测试中…</string>
+    <string name="agent_request_failed">Agent 请求失败</string>
+    <string name="tool_scmbot_title">MobiGuide (AI助手)</string>
+    <string name="tool_scmbot_tag">AI</string>
+    <string name="tool_scmbot_desc">资料检索、交易、每日 WB、行政机库与行动建议</string>
 </resources>

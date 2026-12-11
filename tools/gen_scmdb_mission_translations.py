@@ -30,12 +30,21 @@ HEADERS = {"User-Agent": "Mozilla/5.0", "Accept": "application/json,text/plain"}
 SSL_CONTEXT = ssl.create_default_context()
 SSL_CONTEXT.check_hostname = False
 SSL_CONTEXT.verify_mode = ssl.CERT_NONE
+RETRY = 5
 
 
 def get_json(url):
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=30, context=SSL_CONTEXT) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    last_error = None
+    for attempt in range(RETRY):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=45, context=SSL_CONTEXT) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as error:  # noqa: BLE001
+            last_error = error
+            if attempt + 1 < RETRY:
+                time.sleep(1.5 * (attempt + 1))
+    raise last_error
 
 
 def latest_game_version():

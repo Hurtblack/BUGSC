@@ -1,126 +1,58 @@
 package com.euedrc.bugsc
 
-object HangarTimerEngine {
+import com.euedrc.bugsc.timer.HangarTimerEngine as SharedEngine
+import com.euedrc.bugsc.timer.HangarTimerEngine.LightColor
+import com.euedrc.bugsc.timer.HangarTimerEngine.Phase
 
-    data class TimerState(
-        val lights: List<String>,
-        val phase: Char,
-        val remainingSeconds: Long,
-    )
+/** Android compatibility facade; the timing rules live in the multiplatform shared module. */
+object HangarTimerEngine {
+    data class TimerState(val lights: List<String>, val phase: Char, val remainingSeconds: Long)
 
     fun computeStateByElapsed(
-        anchors: List<String>,
-        elapsed: Long,
-        redToGreenSeconds: Long,
-        greenToGraySeconds: Long,
-        allGrayHoldSeconds: Long,
-        defaultLights: List<String>,
-    ): TimerState {
-        var current = anchors.toMutableList()
-        var remaining = elapsed
-
-        while (true) {
-            val phase = resolvePhase(current)
-            val phaseTotal = phaseTotalSeconds(current, phase, redToGreenSeconds, greenToGraySeconds, allGrayHoldSeconds)
-
-            if (remaining >= phaseTotal) {
-                current = advanceWholePhase(current, phase, defaultLights)
-                remaining -= phaseTotal
-                continue
-            }
-
-            if (phase == 'A') {
-                val passed = (remaining / redToGreenSeconds).toInt()
-                current = applyTransitions(current, "red", "green", passed)
-            } else {
-                val greenCount = current.count { it == "green" }
-                val greenWindow = greenCount * greenToGraySeconds
-                current = if (remaining < greenWindow) {
-                    val passed = (remaining / greenToGraySeconds).toInt()
-                    applyTransitions(current, "green", "gray", passed)
-                } else {
-                    applyTransitions(current, "green", "gray", greenCount)
-                }
-            }
-
-            return TimerState(
-                lights = current.toList(),
-                phase = resolvePhase(current),
-                remainingSeconds = phaseTotal - remaining,
-            )
-        }
-    }
+        anchors: List<String>, elapsed: Long, redToGreenSeconds: Long,
+        greenToGraySeconds: Long, allGrayHoldSeconds: Long, defaultLights: List<String>,
+    ): TimerState = SharedEngine.computeStateByElapsed(
+        anchors.map(::toShared), elapsed, redToGreenSeconds, greenToGraySeconds,
+        allGrayHoldSeconds, defaultLights.map(::toShared),
+    ).let { TimerState(it.lights.map(::toLegacy), toLegacy(it.phase), it.remainingSeconds) }
 
     fun nextOpenAtSeconds(
-        anchors: List<String>,
-        anchorAt: Long,
-        nowSeconds: Long,
-        redToGreenSeconds: Long,
-        greenToGraySeconds: Long,
-        allGrayHoldSeconds: Long,
-        defaultLights: List<String>,
-    ): Long {
-        val elapsed = maxOf(0L, nowSeconds - anchorAt)
-        val current = computeStateByElapsed(
-            anchors = anchors,
-            elapsed = elapsed,
-            redToGreenSeconds = redToGreenSeconds,
-            greenToGraySeconds = greenToGraySeconds,
-            allGrayHoldSeconds = allGrayHoldSeconds,
-            defaultLights = defaultLights,
-        )
-        return if (current.phase == 'A') {
-            nowSeconds + current.remainingSeconds
-        } else {
-            nowSeconds + current.remainingSeconds + (defaultLights.count { it == "red" } * redToGreenSeconds)
-        }
-    }
+        anchors: List<String>, anchorAt: Long, nowSeconds: Long, redToGreenSeconds: Long,
+        greenToGraySeconds: Long, allGrayHoldSeconds: Long, defaultLights: List<String>,
+    ): Long = SharedEngine.nextOpenAtSeconds(
+        anchors.map(::toShared), anchorAt, nowSeconds, redToGreenSeconds,
+        greenToGraySeconds, allGrayHoldSeconds, defaultLights.map(::toShared),
+    )
 
-    fun resolvePhase(lights: List<String>): Char = when {
-        lights.any { it == "red" } -> 'A'
-        else -> 'B'
-    }
+    fun resolvePhase(lights: List<String>): Char =
+        toLegacy(SharedEngine.resolvePhase(lights.map(::toShared)))
 
     fun phaseTotalSeconds(
-        lights: List<String>,
-        phase: Char,
-        redToGreenSeconds: Long,
-        greenToGraySeconds: Long,
-        allGrayHoldSeconds: Long,
-    ): Long = when (phase) {
-        'A' -> lights.count { it == "red" }.toLong() * redToGreenSeconds
-        else -> {
-            val greenCount = lights.count { it == "green" }
-            if (greenCount > 0) {
-                greenCount.toLong() * greenToGraySeconds + allGrayHoldSeconds
-            } else {
-                allGrayHoldSeconds
-            }
-        }
+        lights: List<String>, phase: Char, redToGreenSeconds: Long,
+        greenToGraySeconds: Long, allGrayHoldSeconds: Long,
+    ): Long = SharedEngine.phaseTotalSeconds(
+        lights.map(::toShared), if (phase == 'A') Phase.CLOSED else Phase.OPEN,
+        redToGreenSeconds, greenToGraySeconds, allGrayHoldSeconds,
+    )
+
+    fun advanceWholePhase(lights: MutableList<String>, phase: Char, defaultLights: List<String>): MutableList<String> =
+        SharedEngine.advanceWholePhase(
+            lights.map(::toShared).toMutableList(),
+            if (phase == 'A') Phase.CLOSED else Phase.OPEN,
+            defaultLights.map(::toShared),
+        ).map(::toLegacy).toMutableList()
+
+    fun applyTransitions(lights: MutableList<String>, from: String, to: String, steps: Int): MutableList<String> =
+        SharedEngine.applyTransitions(
+            lights.map(::toShared).toMutableList(), toShared(from), toShared(to), steps,
+        ).map(::toLegacy).toMutableList()
+
+    private fun toShared(value: String) = when (value) {
+        "green" -> LightColor.GREEN
+        "gray" -> LightColor.GRAY
+        else -> LightColor.RED
     }
 
-    fun advanceWholePhase(lights: MutableList<String>, phase: Char, defaultLights: List<String>): MutableList<String> {
-        return when (phase) {
-            'A' -> {
-                val redCount = lights.count { it == "red" }
-                applyTransitions(lights, "red", "green", redCount)
-            }
-            else -> {
-                defaultLights.toMutableList()
-            }
-        }
-    }
-
-    fun applyTransitions(lights: MutableList<String>, from: String, to: String, steps: Int): MutableList<String> {
-        val result = lights.toMutableList()
-        var count = 0
-        for (i in result.indices) {
-            if (count >= steps) break
-            if (result[i] == from) {
-                result[i] = to
-                count++
-            }
-        }
-        return result
-    }
+    private fun toLegacy(value: LightColor) = value.name.lowercase()
+    private fun toLegacy(value: Phase) = if (value == Phase.CLOSED) 'A' else 'B'
 }

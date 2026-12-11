@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  资讯 / 查询 / 个人信息 三个首页的改版样式。
+  面、文字与控件 token 复用 hud_ui_styles.xml 与既有 drawable；本文件只补这三个页面缺少的部分。
+  规则：内描边 + 顶边受光，不叠投影；圆角 12–16dp；等宽字体只用于数据。
+-->
+<resources>
+
+    <!-- ============ 顶部栏 ============ -->
+    <style name="HudHomeTopBar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">8dp</item>
+    </style>
+
+    <!-- 分区标题：独立一行（通用 HudSecTitle 用于标题+动作的横排） -->
+    <style name="HudHomeSecTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="HudHomeSecRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">7dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <!-- 说明行：来源 · 时间 与 页码 -->
+    <style name="HudHomeCaptionRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">2dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingEnd">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
+    </style>
+
+    <!-- ============ 资讯 ============ -->
+    <style name="HudHomeNewsRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">top</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+    </style>
+
+    <style name="HudHomeNewsMedia">
+        <item name="android:layout_width">96dp</item>
+        <item name="android:layout_height">68dp</item>
+        <item name="android:background">@drawable/hud_ui_thumb_bg</item>
+        <item name="android:clipToOutline">true</item>
+    </style>
+
+    <style name="HudHomeNewsMain">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">12dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- 标题完整换行，不截断，便于区分相近条目与版本号 -->
+    <style name="HudHomeNewsTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="HudHomeNewsByRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="HudHomeNewsBy">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- 来源标签：按含义着色的小字，不加描边盒 -->
+    <style name="HudHomeNewsTag">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:textColor">@color/sc_ok</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <!-- ============ 分组列表行（查询 / 个人信息共用） ============ -->
+    <style name="HudHomeRow" parent="HudRow">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">62dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <style name="HudHomeRowPlain" parent="HudHomeRow">
+        <item name="android:minHeight">52dp</item>
+    </style>
+
+    <style name="HudHomeGroup">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/hud_tools_card_bg</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- 资源可用性 / 来源标记 -->
+    <style name="HudHomeMark">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textColor">@color/hud_cyan_2</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <style name="HudHomeMarkMuted" parent="HudHomeMark">
+        <item name="android:textColor">@color/hud_text_3</item>
+    </style>
+
+    <style name="HudHomeMarkAmber" parent="HudHomeMark">
+        <item name="android:textColor">@color/hud_amber</item>
+    </style>
+
+    <style name="HudHomeMarkGreen" parent="HudHomeMark">
+        <item name="android:textColor">@color/sc_ok</item>
+    </style>
+
+    <!-- ============ 紧凑文字动作 ============ -->
+    <!-- 内容自适应 + 明确 minWidth，避免窄固定宽度被字体缩放裁切 -->
+    <style name="HudHomeAction" parent="CompactActionButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:background">@drawable/hud_ui_btn_secondary</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:minWidth">56dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="HudHomeActionPrimary" parent="HudHomeAction">
+        <item name="android:background">@drawable/hud_ui_btn_primary</item>
+        <item name="android:textColor">@color/sc_ink</item>
+    </style>
+
+    <!-- 文字链接（无底盒），用于「退出」等次级动作 -->
+    <style name="HudHomeLinkAction" parent="CompactActionButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:background">@null</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textColor">@color/sc_accent</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="HudHomeLinkActionDanger" parent="HudHomeLinkAction">
+        <item name="android:textColor">@color/hud_pill_red_text</item>
+    </style>
+
+    <!-- 满宽次级动作（加载更多 / 检查更新） -->
+    <style name="HudHomeBlockAction" parent="CompactActionButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:background">@drawable/hud_ui_btn_secondary</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- ============ 个人信息：身份卡 ============ -->
+    <style name="HudHomeHero">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/hud_tools_card_bg</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+    </style>
+
+    <style name="HudHomeAvatar">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:background">@drawable/avatar_placeholder</item>
+        <item name="android:scaleType">centerCrop</item>
+    </style>
+
+    <style name="HudHomeIdName">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="HudHomeIdSub">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="HudHomeIdCell" parent="HudCell">
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingBottom">9dp</item>
+    </style>
+
+    <style name="HudHomeIdKey">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/hud_text_3</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <style name="HudHomeIdVal">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">1dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- 日期等测量值使用等宽字体 -->
+    <style name="HudHomeIdValNum" parent="HudHomeIdVal">
+        <item name="android:fontFamily">monospace</item>
+    </style>
+
+    <!-- ============ 个人信息：分组内的行内说明 ============ -->
+    <style name="HudHomeDetailLine">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <style name="HudHomeDetailName">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/hud_text_1</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="HudHomeDetailSub">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/hud_text_2</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+</resources>

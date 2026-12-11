@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/HudRow"
+    android:layout_marginBottom="6dp"
+    android:background="@drawable/inventory_row_bg"
+    android:paddingVertical="8dp">
+
+    <ImageView
+        android:id="@+id/image"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:background="@drawable/hud_ui_thumb_bg"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout style="@style/HudRowMain">
+        <TextView
+            android:id="@+id/title"
+            style="@style/HudRowTitle"
+            android:layout_width="match_parent"
+            android:maxLines="2"
+            android:textSize="15sp" />
+        <TextView
+            android:id="@+id/contents"
+            style="@style/HudCaption"
+            android:layout_width="match_parent"
+            android:maxLines="1"
+            android:ellipsize="end" />
+        <TextView
+            android:id="@+id/meta"
+            style="@style/HudCaption"
+            android:layout_marginTop="3dp"
+            android:textColor="@color/sc_accent" />
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="6dp"
+        android:src="@drawable/ic_hud_chevron"
+        android:importantForAccessibility="no" />
+</LinearLayout>

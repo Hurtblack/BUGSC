@@ -1,5 +1,7 @@
 package com.euedrc.bugsc
 
+import com.euedrc.bugsc.ui.hudSpinnerAdapter
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -10,7 +12,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CompoundButton
 import android.widget.EditText
@@ -22,6 +23,7 @@ import android.widget.Toast
 import androidx.cardview.widget.CardView
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import com.euedrc.bugsc.analytics.AnalyticsTracker
 import com.euedrc.bugsc.data.Bug
 import com.euedrc.bugsc.data.BugRepository
 import com.google.android.material.card.MaterialCardView
@@ -84,49 +86,26 @@ class BugListFragment : Fragment() {
     }
 
     private fun setupSpinners() {
-        val gpuAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, GPU_OPTIONS)
-        gpuAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerGpu.adapter = gpuAdapter
+        spinnerGpu.adapter = hudSpinnerAdapter(requireContext(), GPU_OPTIONS.toList())
 
-        val cpuAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, CPU_OPTIONS)
-        cpuAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerCpu.adapter = cpuAdapter
+        spinnerCpu.adapter = hudSpinnerAdapter(requireContext(), CPU_OPTIONS.toList())
 
         val vramItems = VRAM_OPTIONS.map { it.first }
-        val vramAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, vramItems)
-        vramAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerVram.adapter = vramAdapter
+        spinnerVram.adapter = hudSpinnerAdapter(requireContext(), vramItems)
 
         val ramItems = RAM_OPTIONS.map { it.first }
-        val ramAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, ramItems)
-        ramAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerRam.adapter = ramAdapter
+        spinnerRam.adapter = hudSpinnerAdapter(requireContext(), ramItems)
 
         val sortItems = SORT_OPTIONS.map { it.first }
-        val sortAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, sortItems)
-        sortAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerSort.adapter = sortAdapter
+        spinnerSort.adapter = hudSpinnerAdapter(requireContext(), sortItems)
     }
 
     private fun setupTagChips() {
         containerTags.removeAllViews()
         TYPE_OPTIONS.forEach { tag ->
-            val chip = Chip(requireContext()).apply {
+            val chip = (layoutInflater.inflate(R.layout.hud_filter_chip, containerTags, false) as Chip).apply {
                 text = tag
-                isCheckable = true
-                isCheckedIconVisible = false
-                setChipBackgroundColorResource(android.R.color.transparent)
-                chipBackgroundColor = ColorStateList.valueOf(Color.parseColor("#14222e"))
-                setTextColor(Color.parseColor("#7c95a8"))
-                setOnCheckedChangeListener { _, checked ->
-                    if (checked) {
-                        chipBackgroundColor = ColorStateList.valueOf(Color.parseColor("#21d4ff"))
-                        setTextColor(Color.parseColor("#001119"))
-                    } else {
-                        chipBackgroundColor = ColorStateList.valueOf(Color.parseColor("#14222e"))
-                        setTextColor(Color.parseColor("#7c95a8"))
-                    }
-                }
+                isChecked = tag in selectedTypeTags
                 setOnClickListener {
                     val t = tag
                     if (selectedTypeTags.contains(t)) {
@@ -144,12 +123,22 @@ class BugListFragment : Fragment() {
     }
 
     private fun setupListeners() {
-        btnSearch.setOnClickListener { refreshList() }
-        btnClear.setOnClickListener { clearFilters() }
+        btnSearch.setOnClickListener {
+            track("search")
+            refreshList()
+        }
+        btnClear.setOnClickListener {
+            track("clear_filters")
+            clearFilters()
+        }
         btnSubmit.setOnClickListener {
+            track("open_submit")
             findNavController().navigate(R.id.action_BugListFragment_to_BugSubmitFragment)
         }
-        btnImport.setOnClickListener { importShareCode() }
+        btnImport.setOnClickListener {
+            track("import_share_code")
+            importShareCode()
+        }
 
         spinnerGpu.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) = refreshList()
@@ -195,13 +184,26 @@ class BugListFragment : Fragment() {
             return
         }
         try {
-            val result = repository.importBugShareCode(code)
-            Toast.makeText(requireContext(), if (result.created) "导入成功" else "已更新本地条目", Toast.LENGTH_SHORT).show()
-            etShareCode.setText("")
-            refreshList()
-            findNavController().navigate(R.id.action_BugListFragment_to_BugDetailFragment, Bundle().apply {
-                putString("bugId", result.id)
-            })
+            val preview = repository.previewImport(code)
+            val theme = if (preview.existing != null) R.style.HudDialogTheme_Danger else 0
+            MaterialAlertDialogBuilder(requireContext(), theme)
+                .setTitle(if (preview.existing == null) "导入条目" else "确认覆盖本地条目")
+                .setMessage("${preview.incoming.title}\n\n${preview.incoming.summary}" +
+                    if (preview.existing == null) "" else "\n\n将覆盖：${preview.existing?.title}")
+                .setNegativeButton("取消", null)
+                .setPositiveButton(if (preview.existing == null) "导入" else "确认覆盖") { _, _ ->
+                    try {
+                        val result = repository.importBug(preview, overwriteConfirmed = preview.existing != null)
+                        Toast.makeText(requireContext(), if (result.created) "导入成功" else "已更新本地条目", Toast.LENGTH_SHORT).show()
+                        etShareCode.setText("")
+                        refreshList()
+                        findNavController().navigate(R.id.action_BugListFragment_to_BugDetailFragment, Bundle().apply {
+                            putString("bugId", result.id)
+                        })
+                    } catch (e: Exception) {
+                        Toast.makeText(requireContext(), e.message ?: "导入失败", Toast.LENGTH_SHORT).show()
+                    }
+                }.show()
         } catch (e: Exception) {
             Toast.makeText(requireContext(), e.message ?: "导入失败", Toast.LENGTH_SHORT).show()
         }
@@ -250,6 +252,7 @@ class BugListFragment : Fragment() {
             isClickable = true
             isFocusable = true
             setOnClickListener {
+                track("open_detail")
                 findNavController().navigate(R.id.action_BugListFragment_to_BugDetailFragment, Bundle().apply {
                     putString("bugId", bug.id)
                 })
@@ -393,6 +396,10 @@ class BugListFragment : Fragment() {
     }
 
     private fun Int.dpToPx(): Int = (this * resources.displayMetrics.density).toInt()
+
+    private fun track(feature: String) {
+        AnalyticsTracker.get(requireContext()).trackFeatureClick("bug_list", feature)
+    }
 
     companion object {
         val GPU_OPTIONS = arrayOf("不限", "NVIDIA", "AMD", "Intel")

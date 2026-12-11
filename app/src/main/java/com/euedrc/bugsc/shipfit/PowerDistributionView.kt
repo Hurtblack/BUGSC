@@ -27,7 +27,7 @@ class PowerDistributionView @JvmOverloads constructor(
     private val overflowColor = Color.rgb(255, 138, 61)
     private val textDimColor = Color.rgb(124, 149, 168)
     private var summary: PowerSummary? = null
-    private var allocations: MutableList<Int> = MutableList(6) { 0 }
+    private var allocations: MutableList<Int> = mutableListOf()
     private var onAllocationChanged: ((List<Int>) -> Unit)? = null
 
     private val rows = 10
@@ -68,7 +68,7 @@ class PowerDistributionView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val s = summary ?: return
-        val labels = listOf("武器", "引擎", "护盾", "量子", "雷达", "冷却")
+        val labels = s.groups.map { ShipFitDisplay.powerGroupLabel(it.first) }
         val values = s.groups.map { it.second }
         val top = 12f * resources.displayMetrics.density
         val bottomText = 22f * resources.displayMetrics.density

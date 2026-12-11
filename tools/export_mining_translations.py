@@ -2,7 +2,7 @@
 """
 采矿矿物英文名 -> 中文名 翻译表导出工具。
 
-数据来源: flowcld SCM (origin.flowcld.top), 拉取分类:
+数据来源: flowcld SCM (flowcld.xyz), 拉取分类:
   - cat 81  (矿石 Minerals)         12 条
   - cat 82  (战利品 Loot)           ~105 条
   - cat 201 (货物 Cargo)            ~1362 条, 14 页, 含原矿/精炼成品
@@ -32,7 +32,7 @@ import time
 import urllib.parse
 import urllib.request
 
-BASE = "https://origin.flowcld.top/app-api"
+BASE = "https://flowcld.xyz/app-api"
 HEADERS = {"User-Agent": "Mozilla/5.0 (BugApp-MiningSync/1.0)", "tenant-id": "1"}
 CATS = [81, 82, 201]                         # 矿石 / 战利品 / 货物
 CACHE_DIR = "/tmp/flowcld_mining_cache"

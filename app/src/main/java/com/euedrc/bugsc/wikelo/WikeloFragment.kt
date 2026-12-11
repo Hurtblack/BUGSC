@@ -1,7 +1,6 @@
 package com.euedrc.bugsc.wikelo
 
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
@@ -11,19 +10,32 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.euedrc.bugsc.R
-import kotlinx.coroutines.CoroutineScope
+import com.euedrc.bugsc.OnlineCatalogCardView
+import com.euedrc.bugsc.analytics.AnalyticsTracker
+import com.euedrc.bugsc.data.AppServices
+import com.euedrc.bugsc.data.OnlineCatalogKind
+import com.euedrc.bugsc.data.OnlineCatalogLookup
+import com.euedrc.bugsc.data.OnlineCatalogOutcome
+import com.euedrc.bugsc.data.OnlineCatalogCard
+import com.euedrc.bugsc.data.catalogIdentity
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -35,7 +47,7 @@ import kotlinx.coroutines.withContext
  */
 class WikeloFragment : Fragment() {
 
-    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private var loadJob: Job? = null
     private var repo: WikeloRepository? = null
 
     // 过滤状态
@@ -49,6 +61,7 @@ class WikeloFragment : Fragment() {
     private lateinit var tvVersion: TextView
     private lateinit var tvCount: TextView
     private lateinit var tvEmpty: TextView
+    private lateinit var retry: Button
     private lateinit var etSearch: android.widget.EditText
     private lateinit var swHideOff: SwitchCompat
     private lateinit var barBranch: LinearLayout
@@ -56,6 +69,9 @@ class WikeloFragment : Fragment() {
     private lateinit var rvList: RecyclerView
 
     private val adapter = TradeAdapter()
+    private var onlineCardView: View? = null
+    private val onlineDetails = HashMap<String, OnlineCatalogCard>()
+    private var onlineToken = 0L
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, b: Bundle?): View =
         inflater.inflate(R.layout.fragment_wikelo, container, false)
@@ -66,6 +82,7 @@ class WikeloFragment : Fragment() {
         tvVersion = view.findViewById(R.id.tv_version)
         tvCount = view.findViewById(R.id.tv_count)
         tvEmpty = view.findViewById(R.id.tv_empty)
+        retry = view.findViewById(R.id.btn_retry_wikelo)
         etSearch = view.findViewById(R.id.et_search)
         swHideOff = view.findViewById(R.id.sw_hide_unavailable)
         barBranch = view.findViewById(R.id.bar_branch)
@@ -75,27 +92,59 @@ class WikeloFragment : Fragment() {
         rvList.layoutManager = LinearLayoutManager(requireContext())
         rvList.adapter = adapter
 
+        etSearch.setText(keyword)
+        swHideOff.isChecked = hideUnavailable
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
                 keyword = s?.toString().orEmpty()
+                onlineToken++
+                onlineCardView?.let { (it.parent as? ViewGroup)?.removeView(it) }
+                onlineCardView = null
+                onlineDetails.clear()
                 refresh()
             }
         })
+        etSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE) {
+                track("search_online")
+                searchOnline()
+                true
+            } else false
+        }
         swHideOff.setOnCheckedChangeListener { _, isChecked ->
+            track("toggle_hide_unavailable")
             hideUnavailable = isChecked
             refresh()
         }
 
-        // 异步加载 (首次解析放 IO)
-        scope.launch {
-            val r = withContext(Dispatchers.IO) { WikeloRepository.get(requireContext()) }
-            repo = r
-            tvVersion.text = buildString {
-                r.version?.let { append(it).append(" · ") }
-                append(r.trades.size).append(" 项")
+        retry.setOnClickListener { loadCatalog() }
+        loadCatalog()
+    }
+
+    private fun loadCatalog() {
+        loadJob?.cancel()
+        repo = null
+        adapter.submit(emptyList())
+        val context = requireContext().applicationContext
+        retry.visibility = View.GONE
+        tvEmpty.visibility = View.VISIBLE
+        tvEmpty.text = "正在加载本地兑换数据"
+        tvVersion.text = ""
+        loadJob = viewLifecycleOwner.lifecycleScope.launch {
+            val loaded = try {
+                withContext(Dispatchers.IO) { WikeloRepository.get(context) }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                currentCoroutineContext().ensureActive()
+                tvEmpty.text = "本地兑换数据加载失败"
+                retry.visibility = View.VISIBLE
+                return@launch
             }
+            repo = loaded
+            tvVersion.text = listOfNotNull(loaded.version, "本地打包快照").joinToString(" · ")
             buildBranchBar()
             buildCategoryBar()
             refresh()
@@ -103,8 +152,13 @@ class WikeloFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        loadJob?.cancel()
+        loadJob = null
+        onlineToken++
+        onlineCardView = null
+        onlineDetails.clear()
+        rvList.adapter = null
         super.onDestroyView()
-        scope.cancel()
     }
 
     // ──────────── 过滤条 ────────────
@@ -113,11 +167,13 @@ class WikeloFragment : Fragment() {
         barBranch.removeAllViews()
         // "全部" 在最前
         addChip(barBranch, "全部", branchFilter == null) {
+            track("filter_branch")
             branchFilter = null; categoryFilter = null
             buildBranchBar(); buildCategoryBar(); refresh()
         }
         for (b in WikeloBranch.entries) {
             addChip(barBranch, b.labelCn, branchFilter == b) {
+                track("filter_branch")
                 branchFilter = b; categoryFilter = null
                 buildBranchBar(); buildCategoryBar(); refresh()
             }
@@ -128,10 +184,12 @@ class WikeloFragment : Fragment() {
         barCategory.removeAllViews()
         val cats = repo?.categoriesIn(branchFilter).orEmpty()
         addChip(barCategory, "全部分类", categoryFilter == null) {
+            track("filter_category")
             categoryFilter = null; buildCategoryBar(); refresh()
         }
         for (c in cats) {
             addChip(barCategory, c, categoryFilter == c) {
+                track("filter_category")
                 categoryFilter = c; buildCategoryBar(); refresh()
             }
         }
@@ -166,20 +224,56 @@ class WikeloFragment : Fragment() {
 
     private fun refresh() {
         val r = repo ?: return
-        var list = r.tradesByCategory(branchFilter, categoryFilter)
-        if (keyword.isNotBlank()) {
-            val q = keyword.trim().lowercase()
-            list = list.filter { t ->
-                t.nameCn.lowercase().contains(q) ||
-                        t.nameEn.lowercase().contains(q) ||
-                        (t.rewardItem?.lowercase()?.contains(q) == true) ||
-                        t.materials.any { it.nameCn.lowercase().contains(q) }
-            }
-        }
-        if (hideUnavailable) list = list.filter { it.available }
+        val list = r.catalog.filterTrades(branchFilter, categoryFilter, keyword, hideUnavailable)
         adapter.submit(list)
         tvCount.text = "${list.size} / ${r.trades.size}"
+        tvEmpty.text = if (r.trades.isEmpty()) "暂无本地兑换数据" else "没有匹配的兑换"
         tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun searchOnline() {
+        val query = keyword.trim()
+        if (query.isBlank()) return
+        val token = ++onlineToken
+        viewLifecycleOwner.lifecycleScope.launch {
+            val outcome = try {
+                withContext(Dispatchers.IO) {
+                    OnlineCatalogLookup.search(AppServices.shipOnline, OnlineCatalogKind.WIKELO, query, 3)
+                }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                OnlineCatalogOutcome(emptyList())
+            }
+            val cards = outcome.results
+            if (!isAdded || token != onlineToken || keyword.trim() != query) return@launch
+            // 在线失败只提示一次，本地兑换数据照常展示。
+            outcome.message?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
+            onlineCardView?.let { (it.parent as? ViewGroup)?.removeView(it) }
+            onlineDetails.clear()
+            val unmatched = cards.filter { card ->
+                val keys = listOf(card.nameEn, card.nameCn).map(::catalogIdentity).filter(String::isNotBlank).toSet()
+                val trade = repo?.trades?.firstOrNull {
+                    catalogIdentity(it.nameEn) in keys || catalogIdentity(it.nameCn) in keys
+                }
+                if (trade != null) onlineDetails[trade.nameEn] = card
+                trade == null
+            }
+            refresh()
+            onlineCardView = unmatched.firstOrNull()?.let { card ->
+                OnlineCatalogCardView.create(requireContext(), card).also { view ->
+                    val parent = rvList.parent as? LinearLayout ?: return@also
+                    parent.addView(view, parent.indexOfChild(rvList))
+                }
+            }
+            if (cards.isNotEmpty()) {
+                // 兑换关系与材料始终是本地权威数据，线上任务详情只作补充，不改写兑换表。
+                tvVersion.text = buildString {
+                    repo?.version?.let { append(it).append(" · ") }
+                    append("本地兑换数据 · 线上补充 ${cards.size}项")
+                }
+            }
+        }
     }
 
     // ──────────── RecyclerView ────────────
@@ -241,8 +335,9 @@ class WikeloFragment : Fragment() {
             t.reputation.requiredTier?.let {
                 addBadge(badges, "需 Lv$it", R.color.sc_danger_ink, R.color.sc_danger)
             }
-            if (t.newThisVersion) addBadge(badges, "新增", R.color.sc_purple_ink, R.color.sc_purple)
-            if (!t.available) addBadge(badges, "当前不可用", R.color.sc_danger_ink, R.color.sc_danger)
+            if (t.newThisVersion) addBadge(badges, "快照标记新增", R.color.sc_purple_ink, R.color.sc_purple)
+            if (onlineDetails.containsKey(t.nameEn)) addBadge(badges, "线上已核对", R.color.sc_accent_ink, R.color.sc_accent)
+            if (!t.available) addBadge(badges, "快照标记不可用", R.color.sc_danger_ink, R.color.sc_danger)
 
             // 材料列表
             matsBox.removeAllViews()
@@ -256,8 +351,11 @@ class WikeloFragment : Fragment() {
                 }
             }
 
-            tvNotes.text = t.notes ?: ""
-            tvNotes.visibility = if (t.notes.isNullOrBlank()) View.GONE else View.VISIBLE
+            tvNotes.text = listOfNotNull(
+                t.notes?.takeIf(String::isNotBlank),
+                onlineDetails[t.nameEn]?.body?.takeIf(String::isNotBlank),
+            ).joinToString("\n")
+            tvNotes.visibility = if (tvNotes.text.isNullOrBlank()) View.GONE else View.VISIBLE
         }
 
         private fun buildMatRow(m: WikeloMaterialReq, openInit: Boolean, owner: WikeloTrade): View {
@@ -284,7 +382,7 @@ class WikeloFragment : Fragment() {
             name.layoutParams = nameLp
 
             val qty = TextView(ctx)
-            qty.text = if (m.qty != null) "×${m.qty}${m.unit.orEmpty()}" else "×?"
+            qty.text = m.qty?.let { "×$it${m.unit ?: "个"}" } ?: "×?"
             qty.setTextColor(ContextCompat.getColor(ctx, R.color.sc_accent))
             qty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             qty.setTypeface(null, Typeface.BOLD)
@@ -297,15 +395,21 @@ class WikeloFragment : Fragment() {
             src.setPadding(dp(14), dp(2), 0, dp(2))
             src.setTextColor(ContextCompat.getColor(ctx, R.color.sc_text_mid))
             src.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-            val acq = repo?.acquisitionFor(m.nameCn)
-            src.text = if (acq != null) "获取: ${acq.joinToString(" · ")}"
-                       else "获取途径暂无数据"
+            val material = repo?.catalog?.materialFor(m)
+            src.text = buildList {
+                add("获取途径：${material?.acquisition?.takeIf { it.isNotEmpty() }?.joinToString(" · ") ?: "未知"}")
+                material?.records?.forEach { source ->
+                    source.note?.let { add("备注：$it") }
+                    source.synthesis?.let { add("合成配方：$it") }
+                }
+            }.joinToString("\n")
             src.visibility = if (openInit) View.VISIBLE else View.GONE
 
             box.addView(row)
             box.addView(src)
 
             box.setOnClickListener {
+                track("toggle_material")
                 val nowVisible = src.visibility == View.VISIBLE
                 src.visibility = if (nowVisible) View.GONE else View.VISIBLE
                 arrow.text = if (nowVisible) "▶" else "▼"
@@ -337,5 +441,9 @@ class WikeloFragment : Fragment() {
     private fun dp(v: Int): Int {
         val d = resources.displayMetrics.density
         return (v * d + 0.5f).toInt()
+    }
+
+    private fun track(feature: String) {
+        AnalyticsTracker.get(requireContext()).trackFeatureClick("wikelo", feature)
     }
 }

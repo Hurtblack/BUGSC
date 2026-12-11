@@ -1,309 +1,539 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/hud_screen_bg">
+    android:layout_height="match_parent">
+
+    <com.euedrc.bugsc.HudSpaceBackdropView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:letterSpacing="0.2"
-            android:text="UEE // TOOLS"
-            android:textColor="@color/sc_accent"
-            android:textSize="11sp" />
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="14dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
+                style="@style/HudToolsPageTitle"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:letterSpacing="0.12"
-                android:text="工具"
-                android:textColor="@color/sc_text"
-                android:textSize="24sp"
-                android:textStyle="bold" />
+                android:text="工具" />
+
+            <ImageView
+                android:id="@+id/btn_status_refresh"
+                style="@style/HudToolsIconBtn"
+                android:contentDescription="刷新服务状态并同步行政机库时间" />
+        </LinearLayout>
+
+        <!-- 服务状态：每屏只用一个 Hero，带四角角标 -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/hud_tools_card_bg">
+
+            <ImageView
+                style="@style/HudToolsTick"
+                android:layout_gravity="top|start"
+                android:layout_margin="6dp"
+                android:contentDescription=""
+                android:src="@drawable/hud_tools_tick_tl" />
+
+            <ImageView
+                style="@style/HudToolsTick"
+                android:layout_gravity="top|end"
+                android:layout_margin="6dp"
+                android:contentDescription=""
+                android:src="@drawable/hud_tools_tick_tr" />
+
+            <ImageView
+                style="@style/HudToolsTick"
+                android:layout_gravity="bottom|start"
+                android:layout_margin="6dp"
+                android:contentDescription=""
+                android:src="@drawable/hud_tools_tick_bl" />
+
+            <ImageView
+                style="@style/HudToolsTick"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="6dp"
+                android:contentDescription=""
+                android:src="@drawable/hud_tools_tick_br" />
 
             <LinearLayout
-                android:id="@+id/server_status_row"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="16dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="12dp">
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="center_horizontal">
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:id="@+id/tv_status_platform_dot"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="●"
-                        android:textColor="@color/sc_text_dim"
-                        android:textSize="12sp" />
+                        android:id="@+id/service_status_heading"
+                        style="@style/HudToolsHeroLabel"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="服务状态" />
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="平台"
-                        android:textColor="@color/sc_text_dim"
-                        android:textSize="9sp" />
+                        android:id="@+id/service_status_source"
+                        style="@style/HudToolsHeroSrc"
+                        android:text="读取中" />
                 </LinearLayout>
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:id="@+id/server_status_row"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:orientation="vertical"
-                    android:gravity="center_horizontal">
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/tv_status_pu_dot"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="●"
-                        android:textColor="@color/sc_text_dim"
-                        android:textSize="12sp" />
+                        android:layout_weight="1"
+                        android:background="@drawable/hud_tools_cell_bg"
+                        android:orientation="vertical"
+                        android:paddingStart="11dp"
+                        android:paddingTop="9dp"
+                        android:paddingEnd="11dp"
+                        android:paddingBottom="10dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:id="@+id/tv_status_platform_dot"
+                                style="@style/HudToolsDot"
+                                android:background="@drawable/hud_dot_unknown" />
+
+                            <TextView
+                                style="@style/HudToolsCellName"
+                                android:layout_marginStart="6dp"
+                                android:text="平台" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_status_platform_label"
+                            style="@style/HudToolsCellState"
+                            android:layout_marginTop="3dp"
+                            android:text="未知" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="宇宙"
-                        android:textColor="@color/sc_text_dim"
-                        android:textSize="9sp" />
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/hud_tools_cell_bg"
+                        android:orientation="vertical"
+                        android:paddingStart="11dp"
+                        android:paddingTop="9dp"
+                        android:paddingEnd="11dp"
+                        android:paddingBottom="10dp">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:id="@+id/tv_status_pu_dot"
+                                style="@style/HudToolsDot"
+                                android:background="@drawable/hud_dot_unknown" />
+
+                            <TextView
+                                style="@style/HudToolsCellName"
+                                android:layout_marginStart="6dp"
+                                android:text="宇宙" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_status_pu_label"
+                            style="@style/HudToolsCellState"
+                            android:layout_marginTop="3dp"
+                            android:text="未知" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/hud_tools_cell_bg"
+                        android:orientation="vertical"
+                        android:paddingStart="11dp"
+                        android:paddingTop="9dp"
+                        android:paddingEnd="11dp"
+                        android:paddingBottom="10dp">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:id="@+id/tv_status_ac_dot"
+                                style="@style/HudToolsDot"
+                                android:background="@drawable/hud_dot_unknown" />
+
+                            <TextView
+                                style="@style/HudToolsCellName"
+                                android:layout_marginStart="6dp"
+                                android:text="竞技场" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_status_ac_label"
+                            style="@style/HudToolsCellState"
+                            android:layout_marginTop="3dp"
+                            android:text="未知" />
+                    </LinearLayout>
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/service_status_note"
+                    style="@style/HudToolsHeroFoot"
+                    android:text="依据 RSI 事件订阅推断" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- 行政机库倒计时：单独一组 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/hud_tools_card_bg"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/card_timer"
+                style="@style/HudToolsRow">
+
+                <ImageView
+                    style="@style/HudToolsTile"
+                    android:contentDescription=""
+                    android:src="@drawable/ic_tool_timer" />
+
+                <LinearLayout style="@style/HudToolsRowMain">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/HudToolsRowTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="行政机库倒计时" />
+
+                        <TextView
+                            android:id="@+id/tv_timer_pill"
+                            style="@style/HudToolsPill"
+                            android:text="未校准" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/timer_live_line"
+                        style="@style/HudToolsLiveLine"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:id="@+id/timer_lamps"
+                            style="@style/HudToolsLamps">
+
+                            <View android:id="@+id/lamp_1" style="@style/HudToolsLamp" />
+
+                            <View android:id="@+id/lamp_2" style="@style/HudToolsLamp" />
+
+                            <View android:id="@+id/lamp_3" style="@style/HudToolsLamp" />
+
+                            <View android:id="@+id/lamp_4" style="@style/HudToolsLamp" />
+
+                            <View android:id="@+id/lamp_5" style="@style/HudToolsLamp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_timer_num"
+                            style="@style/HudToolsLiveNum"
+                            android:text="--:--:--" />
+
+                        <TextView
+                            android:id="@+id/tv_timer_cap"
+                            style="@style/HudToolsLiveCap"
+                            android:text="后开启" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_timer_note"
+                        style="@style/HudToolsRowDesc"
+                        android:text="点右上角刷新同步，或进入计时页校准" />
+
+                    <TextView
+                        android:id="@+id/timer_sync_status"
+                        style="@style/HudToolsRowDesc"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/HudToolsChev"
+                    android:contentDescription="" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            style="@style/HudToolsSecTitle"
+            android:layout_marginTop="16dp"
+            android:text="常用工具" />
+
+        <!-- MobiGuide：专属启动动作 -->
+        <LinearLayout
+            android:id="@+id/card_agent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/hud_tools_ai_bg"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="13dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    style="@style/HudToolsTile"
+                    android:contentDescription=""
+                    android:src="@drawable/ic_hud_sparkles" />
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:orientation="vertical"
-                    android:gravity="center_horizontal">
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:id="@+id/tv_status_ac_dot"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="●"
-                        android:textColor="@color/sc_text_dim"
-                        android:textSize="12sp" />
+                        style="@style/HudToolsAiTitle"
+                        android:text="MobiGuide" />
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="竞技场"
-                        android:textColor="@color/sc_text_dim"
-                        android:textSize="9sp" />
+                        style="@style/HudToolsAiSub"
+                        android:text="AI 助手" />
+
+                    <TextView
+                        style="@style/HudToolsTag"
+                        android:layout_marginStart="8dp"
+                        android:text="AI" />
                 </LinearLayout>
-            </LinearLayout>
-        </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/card_bug"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="BUG 分享/解决"
-                    android:textColor="@color/sc_text"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="ONLINE"
-                    android:textColor="@color/sc_ok"
-                    android:textSize="10sp" />
+                <ImageView
+                    style="@style/HudToolsGo"
+                    android:contentDescription="启动 MobiGuide" />
             </LinearLayout>
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="PC 游戏常见问题与解决方案"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp" />
+                style="@style/HudToolsAiDesc"
+                android:text="资料检索 · 交易 · 每日 WB · 行动建议" />
         </LinearLayout>
 
+        <!-- 其余工具入口：分组列表行 -->
         <LinearLayout
-            android:id="@+id/card_timer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:layout_marginTop="10dp"
+            android:background="@drawable/hud_tools_card_bg"
+            android:orientation="vertical">
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:id="@+id/card_wb"
+                style="@style/HudToolsRow">
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="行政机库倒计时"
-                    android:textColor="@color/sc_text"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                <ImageView
+                    style="@style/HudToolsTile"
+                    android:contentDescription=""
+                    android:src="@drawable/ic_tool_wb" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="ONLINE"
-                    android:textColor="@color/sc_ok"
-                    android:textSize="10sp" />
+                <LinearLayout style="@style/HudToolsRowMain">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/HudToolsRowTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="每日 WB" />
+
+                        <TextView
+                            style="@style/HudToolsTagGreen"
+                            android:text="ONLINE" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/HudToolsRowDesc"
+                        android:text="官网限时 warbond 折扣船一览" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/HudToolsChev"
+                    android:contentDescription="" />
             </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="灯状态确认、倒计时与双源校准"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/card_wb"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:padding="16dp">
+            <View style="@style/HudToolsDivider" android:visibility="gone" />
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:visibility="gone"
+                android:id="@+id/card_bug"
+                style="@style/HudToolsRow">
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="每日 WB"
-                    android:textColor="@color/sc_text"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                <ImageView
+                    style="@style/HudToolsTile"
+                    android:contentDescription=""
+                    android:src="@drawable/ic_tool_bug" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="ONLINE"
-                    android:textColor="@color/sc_ok"
-                    android:textSize="10sp" />
+                <LinearLayout style="@style/HudToolsRowMain">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/HudToolsRowTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="BUG 分享/解决" />
+
+                        <TextView
+                            style="@style/HudToolsTagGreen"
+                            android:text="ONLINE" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/HudToolsRowDesc"
+                        android:text="PC 游戏常见问题与解决方案" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/HudToolsChev"
+                    android:contentDescription="" />
             </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="官网限时 warbond 折扣船一览"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/card_coming"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:padding="16dp">
+            <View style="@style/HudToolsDivider" />
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:id="@+id/card_repair"
+                style="@style/HudToolsRow">
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="更多工具"
-                    android:textColor="@color/sc_text"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                <ImageView
+                    style="@style/HudToolsTile"
+                    android:contentDescription=""
+                    android:src="@drawable/ic_tool_repair" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="WEB"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="10sp" />
+                <LinearLayout style="@style/HudToolsRowMain">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/HudToolsRowTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="角色修复" />
+
+                        <TextView
+                            style="@style/HudToolsTag"
+                            android:text="RSI" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/HudToolsRowDesc"
+                        android:text="登录后打开 RSI 账号重置页" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/HudToolsChev"
+                    android:contentDescription="" />
             </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="SCM 网站工具栏，浏览器打开 flowcld.xyz/tools"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp" />
-        </LinearLayout>
+            <View style="@style/HudToolsDivider" />
 
+            <LinearLayout
+                android:id="@+id/card_coming"
+                style="@style/HudToolsRow">
+
+                <ImageView
+                    style="@style/HudToolsTile"
+                    android:contentDescription=""
+                    android:src="@drawable/ic_tool_external" />
+
+                <LinearLayout style="@style/HudToolsRowMain">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/HudToolsRowTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="更多工具" />
+
+                        <TextView
+                            style="@style/HudToolsTagMuted"
+                            android:text="WEB" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/HudToolsRowDesc"
+                        android:text="打开 SCM 官网" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/HudToolsChev"
+                    android:contentDescription="" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</FrameLayout>

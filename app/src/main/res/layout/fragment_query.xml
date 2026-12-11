@@ -1,321 +1,366 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/hud_screen_bg">
+    android:layout_height="match_parent">
+
+    <com.euedrc.bugsc.HudSpaceBackdropView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
+    <ScrollView
+        android:id="@+id/scroll_query"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:letterSpacing="0.2"
-            android:text="UEE // DATABASE"
-            android:textColor="@color/sc_accent"
-            android:textSize="11sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="14dp"
-            android:letterSpacing="0.12"
-            android:text="查询"
-            android:textColor="@color/sc_text"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:id="@+id/card_blueprint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="蓝图图鉴"
-                    android:textColor="@color/sc_text"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="LOCAL"
-                    android:textColor="@color/sc_ok"
-                    android:textSize="10sp" />
-            </LinearLayout>
+        <LinearLayout style="@style/HudHomeTopBar">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="配方查询 · 品质计算器 · 获取任务"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp" />
+                style="@style/HudUiPageTitle"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="查询" />
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/card_mission_query"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:padding="16dp">
+            style="@style/HudSearch"
+            android:layout_marginTop="4dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+            <ImageView
+                style="@style/HudSearchIcon"
+                android:contentDescription=""
+                android:src="@drawable/ic_query_search"
+                android:tint="@color/hud_text_2" />
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="任务查询"
-                    android:textColor="@color/sc_text"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="MISSION"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="星系筛选 · 派系筛选 · 自由搜索"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp" />
+            <EditText
+                android:id="@+id/search_input"
+                style="@style/HudSearchInput"
+                android:hint="搜索功能、飞船、蓝图、任务和矿物" />
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/card_shipfit"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="飞船查找"
-                    android:textColor="@color/sc_text"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="BETA"
-                    android:textColor="@color/sc_warn"
-                    android:textSize="10sp" />
-            </LinearLayout>
+            android:id="@+id/recent_panel"
+            style="@style/HudHomeSecRow">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="飞船数据查询 · 配装计算 · 电力面板"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp" />
+                style="@style/HudSecTitle"
+                android:text="最近搜索" />
+
+            <TextView
+                android:id="@+id/clear_recent"
+                style="@style/HudSecAction"
+                android:gravity="center"
+                android:minHeight="32dp"
+                android:minWidth="48dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="清除" />
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/card_wikelo"
+            android:id="@+id/recent_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:orientation="vertical" />
+
+        <LinearLayout
+            android:id="@+id/module_panel"
+            style="@style/HudHomeGroup"
+            android:layout_marginTop="10dp">
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:id="@+id/card_blueprint"
+                style="@style/HudHomeRow">
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="维克洛兑换"
-                    android:textColor="@color/sc_text"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                <ImageView
+                    style="@style/HudTile"
+                    android:contentDescription="蓝图"
+                    android:src="@drawable/ic_query_blueprint"
+                    android:tint="@color/sc_accent" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="4.8.0"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="10sp" />
+                <LinearLayout style="@style/HudRowMain">
+
+                    <LinearLayout style="@style/HudRowTop">
+
+                        <TextView
+                            style="@style/HudRowTitleFill"
+                            android:text="蓝图图鉴" />
+
+                        <TextView
+                            style="@style/HudHomeMarkMuted"
+                            android:layout_marginStart="8dp"
+                            android:text="LOCAL" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/HudRowDesc"
+                        android:text="配方查询 · 品质计算器 · 获取任务" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/HudChev"
+                    android:contentDescription="" />
             </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="巴努交易清单 · 兑换材料反查 · 声望需求"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp" />
+            <View style="@style/HudDivider" />
+            <LinearLayout
+                android:id="@+id/card_mission_query"
+                style="@style/HudHomeRow">
+
+                <ImageView
+                    style="@style/HudTile"
+                    android:contentDescription="任务"
+                    android:src="@drawable/ic_query_mission"
+                    android:tint="@color/sc_accent" />
+
+                <LinearLayout style="@style/HudRowMain">
+
+                    <LinearLayout style="@style/HudRowTop">
+
+                        <TextView
+                            style="@style/HudRowTitleFill"
+                            android:text="任务查询" />
+
+                        <TextView
+                            style="@style/HudHomeMark"
+                            android:layout_marginStart="8dp"
+                            android:text="MISSION" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/HudRowDesc"
+                        android:text="星系筛选 · 派系筛选 · 自由搜索" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/HudChev"
+                    android:contentDescription="" />
+            </LinearLayout>
+
+            <View style="@style/HudDivider" />
+            <LinearLayout
+                android:id="@+id/card_shipfit"
+                style="@style/HudHomeRow">
+
+                <ImageView
+                    style="@style/HudTile"
+                    android:contentDescription="飞船"
+                    android:src="@drawable/ic_query_ship"
+                    android:tint="@color/sc_accent" />
+
+                <LinearLayout style="@style/HudRowMain">
+
+                    <LinearLayout style="@style/HudRowTop">
+
+                        <TextView
+                            style="@style/HudRowTitleFill"
+                            android:text="飞船查找" />
+
+                        <TextView
+                            style="@style/HudHomeMarkAmber"
+                            android:layout_marginStart="8dp"
+                            android:text="BETA" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/HudRowDesc"
+                        android:text="飞船数据查询 · 配装计算 · 电力面板" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/HudChev"
+                    android:contentDescription="" />
+            </LinearLayout>
+
+            <View style="@style/HudDivider" />
+            <LinearLayout
+                android:id="@+id/card_wikelo"
+                style="@style/HudHomeRow">
+
+                <ImageView
+                    style="@style/HudTile"
+                    android:contentDescription="维克洛"
+                    android:src="@drawable/ic_query_wikelo"
+                    android:tint="@color/sc_accent" />
+
+                <LinearLayout style="@style/HudRowMain">
+
+                    <LinearLayout style="@style/HudRowTop">
+
+                        <TextView
+                            style="@style/HudRowTitleFill"
+                            android:text="维克洛兑换" />
+
+                        <TextView
+                            style="@style/HudHomeMarkMuted"
+                            android:layout_marginStart="8dp"
+                            android:text="4.10.0" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/HudRowDesc"
+                        android:text="巴努交易清单 · 兑换材料反查 · 声望需求" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/HudChev"
+                    android:contentDescription="" />
+            </LinearLayout>
+
+            <View style="@style/HudDivider" />
+            <LinearLayout
+                android:id="@+id/card_market"
+                style="@style/HudHomeRow">
+
+                <ImageView
+                    style="@style/HudTile"
+                    android:contentDescription="市场"
+                    android:src="@drawable/ic_query_market"
+                    android:tint="@color/sc_accent" />
+
+                <LinearLayout style="@style/HudRowMain">
+
+                    <LinearLayout style="@style/HudRowTop">
+
+                        <TextView
+                            style="@style/HudRowTitleFill"
+                            android:text="SCM 市场" />
+
+                        <TextView
+                            style="@style/HudHomeMark"
+                            android:layout_marginStart="8dp"
+                            android:text="MARKET" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/HudRowDesc"
+                        android:text="出售订单 · 求购订单 · 商品搜索" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/HudChev"
+                    android:contentDescription="" />
+            </LinearLayout>
+
+            <View style="@style/HudDivider" />
+            <LinearLayout
+                android:id="@+id/card_warehouse"
+                style="@style/HudHomeRow">
+
+                <ImageView
+                    style="@style/HudTile"
+                    android:contentDescription="仓储"
+                    android:src="@drawable/ic_query_inventory"
+                    android:tint="@color/sc_accent" />
+
+                <LinearLayout style="@style/HudRowMain">
+
+                    <LinearLayout style="@style/HudRowTop">
+
+                        <TextView
+                            style="@style/HudRowTitleFill"
+                            android:text="SCM 个人仓储" />
+
+                        <TextView
+                            style="@style/HudHomeMark"
+                            android:layout_marginStart="8dp"
+                            android:text="SCM" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/HudRowDesc"
+                        android:text="地点仓库 · 库存查看 · 手工入库 · 星图联动" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/HudChev"
+                    android:contentDescription="" />
+            </LinearLayout>
+
+            <View style="@style/HudDivider" />
+            <LinearLayout
+                android:id="@+id/card_mining"
+                style="@style/HudHomeRow">
+
+                <ImageView
+                    style="@style/HudTile"
+                    android:contentDescription="矿物"
+                    android:src="@drawable/ic_query_mining"
+                    android:tint="@color/sc_accent" />
+
+                <LinearLayout style="@style/HudRowMain">
+
+                    <LinearLayout style="@style/HudRowTop">
+
+                        <TextView
+                            style="@style/HudRowTitleFill"
+                            android:text="矿物查询" />
+
+                        <TextView
+                            style="@style/HudHomeMarkMuted"
+                            android:layout_marginStart="8dp"
+                            android:text="4.7.0" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/HudRowDesc"
+                        android:text="矿石分布 · 出现概率 · 稀有度 · 含量范围" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/HudChev"
+                    android:contentDescription="" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/card_market"
+            android:id="@+id/results_panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true"
+            android:layout_marginTop="16dp"
             android:orientation="vertical"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="SCM 市场"
-                    android:textColor="@color/sc_text"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="MARKET"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="10sp" />
-            </LinearLayout>
+            android:visibility="gone">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="出售订单 · 求购订单 · 商品搜索"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp" />
-        </LinearLayout>
+                android:id="@+id/results_title"
+                style="@style/HudHomeSecTitle"
+                android:text="本地检索结果" />
 
-        <LinearLayout
-            android:id="@+id/card_mining"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:padding="16dp">
+            <ProgressBar
+                android:id="@+id/search_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:layout_marginTop="8dp"
+                android:indeterminate="true" />
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="矿物查询"
-                    android:textColor="@color/sc_text"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/tag_bg"
-                    android:fontFamily="monospace"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="4.7.0"
-                    android:textColor="@color/sc_accent"
-                    android:textSize="10sp" />
-            </LinearLayout>
+                android:id="@+id/results_container"
+                style="@style/HudHomeGroup"
+                android:layout_marginTop="9dp" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:id="@+id/empty_results"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="矿石分布 · 出现概率 · 稀有度 · 含量范围"
-                android:textColor="@color/sc_text_mid"
-                android:textSize="13sp" />
+                android:gravity="center"
+                android:padding="28dp"
+                android:text="未发现匹配数据&#10;可尝试中文名、英文名或模块名称"
+                android:textColor="@color/hud_text_2"
+                android:textSize="13sp"
+                android:visibility="gone" />
         </LinearLayout>
-
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</FrameLayout>

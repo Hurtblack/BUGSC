@@ -1,6 +1,6 @@
 package com.euedrc.bugsc
 
-import android.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.Context
 import android.graphics.Color
 import android.webkit.WebView
@@ -19,7 +19,7 @@ object LegalDocs {
             setBackgroundColor(Color.TRANSPARENT)
             loadUrl(assetUrl(doc))
         }
-        AlertDialog.Builder(context)
+        MaterialAlertDialogBuilder(context)
             .setTitle(title)
             .setView(webView)
             .setPositiveButton("关闭", null)

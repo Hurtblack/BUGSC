@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><bitmap android:src="@drawable/bg_planet_horizon" android:gravity="fill" /></item>
+    <item><shape android:shape="rectangle"><gradient android:angle="0" android:startColor="#B9071C2A" android:endColor="#3803111B"/><corners android:radius="14dp"/><stroke android:width="1dp" android:color="#765DD9FA"/></shape></item>
+</layer-list>

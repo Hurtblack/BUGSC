@@ -1,5 +1,10 @@
 package com.euedrc.bugsc.shipfit
 
+import com.euedrc.bugsc.ui.hudDialogForm
+import com.euedrc.bugsc.ui.hudDialogField
+import com.euedrc.bugsc.ui.hudSpinnerAdapter
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.appcompat.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -7,32 +12,47 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
+import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
+import android.text.InputFilter
+import android.text.InputType
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.core.view.doOnNextLayout
+import androidx.lifecycle.SavedStateHandle
+import androidx.navigation.fragment.findNavController
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import com.euedrc.bugsc.R
+import com.euedrc.bugsc.analytics.AnalyticsTracker
 import com.euedrc.bugsc.databinding.FragmentShipLoadoutBinding
+import kotlinx.coroutines.launch
 
 class ShipLoadoutFragment : Fragment() {
 
     private var _binding: FragmentShipLoadoutBinding? = null
     private val binding get() = _binding!!
 
-    private var ships: List<ShipCard> = emptyList()
-    private var components: List<FitComponent> = emptyList()
-    private var currentShip: ShipCard? = null
-    private var currentSlots: List<ShipSlot> = emptyList()
+    private val editor by lazy { ViewModelProvider(this)[ShipLoadoutViewModel::class.java] }
+    private lateinit var fitting: AndroidShipFitting
+    private val session get() = fitting.session
+    private val currentSlots get() = fitting.ship.slots
+    private val componentsById get() = fitting.byId
     private var categorySlots: List<ShipSlot> = emptyList()
     private var categories: List<String> = emptyList()
+    private var shipPageState: SavedStateHandle? = null
+    private var slotKey: String? = null
     private var currentCategory: String? = null
     private var currentSlot: ShipSlot? = null
     private var filteredComponents: List<FitComponent> = emptyList()
-    private var componentsById: Map<String, FitComponent> = emptyMap()
     private var lastPowerSummary: PowerSummary? = null
 
-    // 每艘船记住上次配置：key=船id，value=配船码（ShipFitCodec 编码）。
-    private val loadoutPrefs by lazy {
-        requireContext().getSharedPreferences("shipfit_loadouts", Context.MODE_PRIVATE)
-    }
+    private var draft: Map<String, String> = emptyMap()
+    private var busy = false
+    private var activeDialog: AlertDialog? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -46,21 +66,41 @@ class ShipLoadoutFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val shipId = arguments?.getString("shipId").orEmpty()
-        val repo = ShipFitDataRepository(requireContext())
-        ships = repo.loadShips()
-        components = repo.loadComponents()
-        componentsById = components.associateBy { it.id }
-        currentShip = ships.firstOrNull { it.id == shipId }
-        val ship = currentShip
-        if (ship == null) {
-            toast("找不到船只：$shipId")
-            return
+        shipPageState = findNavController().previousBackStackEntry?.savedStateHandle
+        binding.tvShipName.text = "正在加载飞船配装…"
+        viewLifecycleOwner.lifecycleScope.launch {
+            val application = requireContext().applicationContext
+            val content = editor.open(shipId) { AndroidShipFitting.load(application, shipId) }
+            if (content == null) {
+                binding.tvShipName.text = "找不到船只：$shipId"
+                toast("找不到船只：$shipId")
+                return@launch
+            }
+            initializeLoadout(content)
         }
+    }
+
+    private fun initializeLoadout(content: AndroidShipFitting) {
+        fitting = content
+        val ship = content.ship
+        binding.btnResetDefault.isEnabled = ship.slots.isNotEmpty() || content.record.loadout.defaultComponents.isNotEmpty()
         binding.tvShipName.text = ship.zhName?.let { "$it (${ship.name})" } ?: ship.name
-        currentSlots = ship.slots
-        refreshSlots()
-        // 优先恢复这艘船上次保存的配置；没有存档（或存档已失效）才套默认模板。
-        if (!restoreSavedConfig()) applyDefaultTemplate()
+        val viewport = shipPageState?.get<Bundle>("loadout:${content.requestedId}")
+        currentCategory = viewport?.getString("category") ?: editor.category
+        slotKey = viewport?.getString("slot")
+        viewport?.let { saved -> binding.shipLoadoutScroll.doOnNextLayout { it.scrollTo(0, saved.getInt("scrollY")) } }
+        renderSession(initializeSpinners = true)
+        binding.btnSaveFit.setOnClickListener {
+            if (session.requiresReplacementConfirmation) {
+                ask("覆盖无法恢复的旧存档？", "将以当前草稿替换该船的旧存档。", "确认覆盖") {
+                    perform { it.save(replaceDamaged = true) }
+                }
+            } else perform { it.save() }
+        }
+        binding.btnRestoreFit.setOnClickListener { perform { it.restore() } }
+        binding.btnClearFit.setOnClickListener {
+            ask("清除已保存配装？", "当前草稿将保留。", "确认清除") { perform { it.clearSaved() } }
+        }
 
         binding.powerGrid.setOnAllocationChanged { allocations ->
             val summary = lastPowerSummary ?: return@setOnAllocationChanged
@@ -68,32 +108,62 @@ class ShipLoadoutFragment : Fragment() {
                 "${ShipFitDisplay.powerGroupLabel(group.first)} ${allocations.getOrNull(index) ?: 0}/${group.second}"
             }.joinToString(" | ")
         }
-        binding.btnAddSlot.setOnClickListener { addSlotConfig() }
-        binding.btnResetDefault.setOnClickListener { applyDefaultTemplate() }
-        binding.btnGenerate.setOnClickListener { generateCode() }
-        binding.btnDecode.setOnClickListener { decodeCode() }
-        binding.btnCopyCode.setOnClickListener { copyCode() }
-        binding.btnPasteCode.setOnClickListener { pasteCode() }
+        binding.btnAddSlot.setOnClickListener {
+            track("add_slot")
+            addSlotConfig()
+        }
+        binding.btnRemoveSlot.setOnClickListener {
+            track("remove_slot")
+            removeSlotConfig()
+        }
+        binding.btnResetDefault.setOnClickListener {
+            track("reset_default")
+            applyDefaultTemplate()
+        }
+        binding.btnGenerate.setOnClickListener {
+            track("generate_code")
+            generateCode()
+        }
+        binding.btnDecode.setOnClickListener {
+            track("decode_code")
+            showImportInput()
+        }
+        binding.btnCopyCode.setOnClickListener {
+            track("copy_code")
+            copyCode()
+        }
+        binding.btnPasteCode.setOnClickListener {
+            track("paste_code")
+            pasteCode()
+        }
+        if (session.preview != null) showPreview()
     }
 
     private fun refreshSlots() {
         val selectedCategory = currentCategory
         val allSlots = effectiveSlots()
         categories = ShipFitDisplay.topLevelCategories(allSlots)
-        binding.spCategory.adapter = ArrayAdapter(
+        binding.spCategory.adapter = hudSpinnerAdapter(
             requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
             categories
         )
         currentCategory = selectedCategory?.takeIf { it in categories } ?: categories.firstOrNull()
+        currentCategory?.let { binding.spCategory.setSelection(categories.indexOf(it), false) }
+        editor.category = currentCategory
         refreshSlotsByCategory()
-        updatePowerPanel(parseSlots(binding.etSlots.text?.toString().orEmpty()))
+        updatePowerPanel(draft)
         binding.spCategory.setOnItemSelectedListener(SimpleItemSelectedListener { pos ->
-            currentCategory = categories.getOrNull(pos)
+            val next = categories.getOrNull(pos)
+            if (next == currentCategory) return@SimpleItemSelectedListener
+            currentCategory = next
+            editor.category = currentCategory
             refreshSlotsByCategory()
         })
         binding.spSlot.setOnItemSelectedListener(SimpleItemSelectedListener { pos ->
-            currentSlot = categorySlots.getOrNull(pos)
+            val next = categorySlots.getOrNull(pos)
+            if (next == currentSlot) return@SimpleItemSelectedListener
+            currentSlot = next
+            slotKey = next?.key
             refreshComponents()
         })
     }
@@ -103,143 +173,224 @@ class ShipLoadoutFragment : Fragment() {
         categorySlots = ShipFitDisplay.slotsInCategory(cat, effectiveSlots())
         val slotLabels = categorySlots.map { ShipFitDisplay.slotLabel(it, categorySlots) }
         val singleSlot = categorySlots.size == 1
-        val slotVisibility = if (singleSlot) View.GONE else View.VISIBLE
-        binding.tvStepSlot.visibility = slotVisibility
-        binding.spSlot.visibility = slotVisibility
-        binding.spSlot.adapter = ArrayAdapter(
+        binding.tvStepSlot.text = if (singleSlot) "槽位 · ${slotLabels.single()}" else "槽位"
+        binding.spSlot.visibility = if (singleSlot) View.GONE else View.VISIBLE
+        binding.spSlot.adapter = hudSpinnerAdapter(
             requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
             slotLabels.ifEmpty { listOf("该分类暂无槽位") }
         )
-        currentSlot = categorySlots.firstOrNull()
+        val index = categorySlots.indexOfFirst { it.key == slotKey }.coerceAtLeast(0)
+        binding.spSlot.setSelection(index, false)
+        currentSlot = categorySlots.getOrNull(index)
+        slotKey = currentSlot?.key
         refreshComponents()
     }
 
     private fun refreshComponents() {
+        showInstalledComponent()
         val slot = currentSlot ?: return
-        val acceptedTypes = slot.types.mapNotNull { ShipFitDisplay.mapErkulTypeToUexType(it) }.toSet()
-        filteredComponents = components.filter { c ->
-            c.type in acceptedTypes && ShipFitDisplay.isSizeCompatible(slot.minSize, slot.maxSize, c.size)
-        }.sortedWith(compareBy<FitComponent> { componentSortName(it) }.thenBy { it.name.lowercase() })
+        filteredComponents = ShipLoadoutRules.candidates(slot, fitting.components)
         val labels = filteredComponents.map { "${componentDisplayName(it)} [${ShipFitDisplay.categoryLabel(it.type)}] S${it.size ?: "?"}" }
-        binding.spComponent.adapter = ArrayAdapter(
+        binding.spComponent.adapter = hudSpinnerAdapter(
             requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
             labels.ifEmpty { listOf("无可装组件") }
         )
+        val installedIndex = filteredComponents.indexOfFirst { it.id == draft[slot.key] }
+        if (installedIndex >= 0) binding.spComponent.setSelection(installedIndex, false)
+    }
+
+    private fun showInstalledComponent() {
+        val id = currentSlot?.let { draft[it.key] }
+        val name = componentsById[id]?.let(::componentDisplayName) ?: id
+        binding.tvInstalledComponent.text = name?.let { "当前安装：$it" } ?: "未安装组件"
     }
 
     private fun applyDefaultTemplate() {
-        val ship = currentShip ?: return
-        val map = linkedMapOf<String, String>()
-        val byType = components.groupBy { it.type }
-        currentSlots.forEach { slot ->
-            val candidates = slot.types
-                .mapNotNull { ShipFitDisplay.mapErkulTypeToUexType(it) }
-                .distinct()
-                .flatMap { t -> byType[t].orEmpty().filter { ShipFitDisplay.isSizeCompatible(slot.minSize, slot.maxSize, it.size) } }
-                .distinctBy { it.id }
-                .sortedWith(compareBy<FitComponent> { it.size ?: 999 }.thenBy { it.name.lowercase() })
-            val best = candidates.firstOrNull()
-            if (best != null) map[slot.key] = best.id
-        }
-        binding.etSlots.setText(map.entries.joinToString("\n") { "${it.key}=${it.value}" })
-        updatePowerPanel(map)
-        renderSlotSummary(map)
-        refreshSlots()
-        binding.tvResult.text = "已加载默认模板：${ship.name}（${map.size} 个槽位）"
-        saveCurrentConfig()
-    }
-
-    /** 把 et_slots 当前配置编码成配船码存入 SharedPreferences；空配置则清除存档。 */
-    private fun saveCurrentConfig() {
-        val ship = currentShip?.id ?: return
-        val slots = parseSlots(binding.etSlots.text?.toString().orEmpty())
-        if (slots.isEmpty()) {
-            loadoutPrefs.edit().remove(ship).apply()
+        val ship = fitting.ship
+        val onlineDefaults = fitting.record.loadout.defaultComponents
+        if (currentSlots.isEmpty() && onlineDefaults.isEmpty()) {
+            binding.tvResult.text = "暂无本地槽位资料或原厂默认配装，无法生成兼容模板"
             return
         }
-        val code = ShipFitCodec.encode(ShipFitPayload(ship = ship, slots = slots))
-        loadoutPrefs.edit().putString(ship, code).apply()
+        val label = if (onlineDefaults.isEmpty()) "本地兼容模板" else "原厂默认配装"
+        session.edit(fitting.template)
+        renderSession()
+        var saved = false
+        perform(after = { if (saved) binding.tvResult.text = "已加载$label：${ship.name} · 配装已保存" }) {
+            saved = it.save()
+        }
     }
 
-    /** 恢复这艘船上次保存的配置；过滤掉数据换版后已失效的组件。无有效存档返回 false。 */
-    private fun restoreSavedConfig(): Boolean {
-        val ship = currentShip?.id ?: return false
-        val code = loadoutPrefs.getString(ship, null) ?: return false
-        val payload = (ShipFitCodec.decode(code) as? DecodeResult.Success)?.payload ?: return false
-        val valid = LinkedHashMap<String, String>()
-        payload.slots.forEach { (slotKey, componentId) ->
-            if (componentsById.containsKey(componentId)) valid[slotKey] = componentId
+    private fun renderSession(initializeSpinners: Boolean = false) {
+        val priorSlots = effectiveSlots()
+        if (draft != session.draft) binding.tvGeneratedCode.visibility = View.GONE
+        draft = session.draft
+        if (initializeSpinners || categories.isEmpty() || priorSlots != effectiveSlots()) refreshSlots() else updatePowerPanel(draft)
+        showInstalledComponent()
+        val source = if (fitting.record.loadout.defaultComponents.isNotEmpty()) "原厂默认配装" else "本地兼容模板"
+        binding.tvResult.text = if (session.message == "当前配装尚未保存" && draft == fitting.template && fitting.template.isNotEmpty())
+            "$source · ${session.message}" else session.message
+        binding.btnRestoreFit.isEnabled = !busy && session.canRestore
+        binding.btnClearFit.isEnabled = !busy && session.savedRaw != null
+    }
+
+    private fun setBusy(value: Boolean) {
+        busy = value
+        listOf(binding.btnSaveFit, binding.btnRestoreFit, binding.btnAddSlot, binding.btnRemoveSlot, binding.btnGenerate,
+            binding.btnDecode, binding.btnCopyCode, binding.btnPasteCode).forEach { it.isEnabled = !value }
+        binding.btnResetDefault.isEnabled = !value && (currentSlots.isNotEmpty() || fitting.record.loadout.defaultComponents.isNotEmpty())
+        binding.btnClearFit.isEnabled = !value && session.savedRaw != null
+    }
+
+    private fun perform(after: () -> Unit = {}, operation: (ShipFitSession) -> Unit) {
+        if (busy) return
+        setBusy(true)
+        val pending = editor.perform(operation)
+        viewLifecycleOwner.lifecycleScope.launch {
+            pending.await()
+            setBusy(false)
+            renderSession()
+            after()
         }
-        if (valid.isEmpty()) return false
-        binding.etSlots.setText(valid.entries.joinToString("\n") { "${it.key}=${it.value}" })
-        updatePowerPanel(valid)
-        renderSlotSummary(valid)
-        refreshSlots()
-        binding.tvResult.text = "已恢复上次配置（${valid.size} 个槽位）"
-        return true
+    }
+
+    private fun ask(title: String, explanation: String, confirm: String, action: () -> Unit) {
+        activeDialog = MaterialAlertDialogBuilder(requireContext()).setTitle(title).setMessage(explanation)
+            .setNegativeButton("取消", null).setPositiveButton(confirm) { _, _ -> action() }.show()
     }
 
     private fun addSlotConfig() {
         val slot = currentSlot ?: return
+        if (slot.key in fitting.locked) {
+            toast("该组件为原厂锁定项，不能替换")
+            return
+        }
         if (filteredComponents.isEmpty()) {
             toast("当前槽位没有可装组件")
             return
         }
         val idx = binding.spComponent.selectedItemPosition.coerceAtLeast(0)
         val comp = filteredComponents.getOrNull(idx) ?: return
-        val map = parseSlots(binding.etSlots.text?.toString().orEmpty())
-        map[slot.key] = comp.id
-        binding.etSlots.setText(map.entries.joinToString("\n") { "${it.key}=${it.value}" })
-        updatePowerPanel(map)
-        renderSlotSummary(map)
-        if (comp.type == "mining_laser") refreshSlots()
-        saveCurrentConfig()
+        val selected = draft
+        val map = ShipLoadoutRules.changeInstallation(
+            currentSlots, selected,
+            slot.key, comp.id, componentsById, fitting.locked,
+        )
+        if (selected[slot.key] != comp.id && map == selected) {
+            toast("替换会移除已安装的锁定采矿模组，配置未更改")
+            return
+        }
+        editAndSave(map)
+    }
+
+    private fun removeSlotConfig() {
+        val slot = currentSlot ?: return
+        if (slot.key in fitting.locked) {
+            toast("该组件为原厂锁定项，不能拆除")
+            return
+        }
+        val selected = draft
+        if (slot.key !in selected) {
+            toast("当前槽位尚未安装组件")
+            return
+        }
+        val map = ShipLoadoutRules.changeInstallation(currentSlots, selected, slot.key, null, componentsById, fitting.locked)
+        if (map == selected) {
+            toast("拆除会移除已安装的锁定采矿模组，配置未更改")
+            return
+        }
+        editAndSave(map)
+    }
+
+    private fun editAndSave(map: Map<String, String>) {
+        session.edit(map)
+        renderSession()
+        perform { it.save() }
     }
 
     private fun generateCode() {
-        val ship = currentShip?.id ?: return
-        val slots = parseSlots(binding.etSlots.text?.toString().orEmpty())
-        if (slots.isEmpty()) {
-            toast("请至少填写一个槽位")
-            return
-        }
-        val code = ShipFitCodec.encode(ShipFitPayload(ship = ship, slots = slots))
-        binding.etCode.setText(code)
-        binding.tvResult.text = "已生成配船码，共 ${slots.size} 个槽位"
+        val raw = session.exportDraft()
+        if (raw != null) {
+            binding.tvGeneratedCode.text = raw
+            binding.tvGeneratedCode.visibility = View.VISIBLE
+            binding.tvResult.text = "已生成配船码，共 ${draft.size} 个槽位"
+        } else binding.tvResult.text = session.message
     }
 
-    private fun decodeCode() {
-        val code = binding.etCode.text?.toString()?.trim().orEmpty()
-        if (code.isBlank()) {
-            toast("请先输入配船码")
-            return
+    private fun hideKeyboard(view: View) {
+        val keyboard = view.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        keyboard.hideSoftInputFromWindow(view.windowToken, 0)
+        view.clearFocus()
+    }
+
+    private fun showImportInput(initial: String = "") {
+        val input = EditText(requireContext()).hudDialogField().apply {
+            hint = "输入配船码"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            maxLines = 3
+            setText(initial)
+            filters = arrayOf(InputFilter { _, start, end, previous, replaceStart, replaceEnd ->
+                val size = previous.length - (replaceEnd - replaceStart) + (end - start)
+                if (size <= ShipFitCodec.MAX_TEXT_LENGTH) null else {
+                    error = "配船码超过允许的大小，已保留上次输入"
+                    previous.subSequence(replaceStart, replaceEnd)
+                }
+            })
         }
-        when (val result = ShipFitCodec.decode(code)) {
-            is DecodeResult.Success -> {
-                val text = result.payload.slots.entries.joinToString("\n") { "${it.key}=${it.value}" }
-                binding.etSlots.setText(text)
-                binding.tvResult.text = "解析成功：${result.payload.ship}，${result.payload.slots.size} 个槽位"
-                updatePowerPanel(result.payload.slots)
-                renderSlotSummary(result.payload.slots)
-                saveCurrentConfig()
-            }
-            is DecodeResult.Error -> {
-                binding.tvResult.text = "解析失败 [${result.code}] ${result.message}"
-            }
+        val fields = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            isFocusableInTouchMode = true
+            addView(input)
+            addView(Button(context).apply {
+                text = "收起键盘"
+                setOnClickListener { hideKeyboard(input) }
+            })
         }
+        val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle("导入配船码").setView(hudDialogForm(fields))
+            .setNegativeButton("取消") { _, _ -> hideKeyboard(input) }
+            .setOnCancelListener { hideKeyboard(input) }
+            .setPositiveButton("预览配船码", null).show()
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val raw = input.text.toString()
+            if (raw.isBlank()) {
+                input.error = "请输入配船码"
+                return@setOnClickListener
+            }
+            hideKeyboard(input)
+            dialog.dismiss()
+            perform(after = {
+                if (session.preview == null) {
+                    toast(session.message)
+                    showImportInput(raw)
+                } else showPreview()
+            }) { it.prepareImport(raw) }
+        }
+        activeDialog = dialog
+    }
+
+    private fun showPreview() {
+        val preview = session.preview ?: return
+        val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle("配船码预览")
+            .setMessage(preview.description() + if (session.message == "配船码预览") "" else "\n" + session.message)
+            .setNegativeButton("取消") { _, _ -> hideKeyboard(binding.root); session.cancelImport() }
+            .setPositiveButton("应用并保存") { _, _ ->
+                hideKeyboard(binding.root)
+                perform(after = ::showPreview) { it.confirmImport() }
+            }
+            .setOnCancelListener { hideKeyboard(binding.root); session.cancelImport() }.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = preview.canApply
+        activeDialog = dialog
     }
 
     private fun copyCode() {
-        val code = binding.etCode.text?.toString()?.trim().orEmpty()
-        if (code.isBlank()) {
-            toast("没有可复制的配船码")
-            return
+        session.copyDraft { code ->
+            val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText("BUGFIT", code))
+            true
         }
-        val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("BUGFIT", code))
-        toast("已复制配船码")
+        binding.tvResult.text = session.message
+        toast(session.message)
     }
 
     private fun pasteCode() {
@@ -249,7 +400,9 @@ class ShipLoadoutFragment : Fragment() {
             toast("剪贴板为空")
             return
         }
-        binding.etCode.setText(text.trim())
+        if (text.length > ShipFitCodec.MAX_TEXT_LENGTH) {
+            toast("配船码超过允许的大小")
+        } else showImportInput(text)
     }
 
     private fun updatePowerPanel(slotsMap: Map<String, String>) {
@@ -260,7 +413,8 @@ class ShipLoadoutFragment : Fragment() {
         binding.tvPowerHead.text = "输出 %.1f · 已用 %.1f · 剩余 %d / %d 格"
             .format(p.output, p.consumption, p.spareSegments, p.totalSegments)
         binding.pbPowerRatio.progress = p.ratio.coerceAtMost(100)
-        binding.tvPowerRatio.text = "总耗电 ${p.ratio}% · 已占 ${p.usedSegments} 格"
+        val powerState = if (p.consumption > p.output) "电力不足" else "电力充足"
+        binding.tvPowerRatio.text = "总耗电 ${p.ratio}% · 已占 ${p.usedSegments} 格 · $powerState"
         lastPowerSummary = p
         binding.powerGrid.setSummary(p)
         binding.tvPowerGroups.text = p.groups.joinToString(" | ") { "${ShipFitDisplay.powerGroupLabel(it.first)} 需求${it.second}" }
@@ -272,92 +426,49 @@ class ShipLoadoutFragment : Fragment() {
             binding.tvSlotSummary.text = "当前配置：暂无组件"
             return
         }
-        val allSlotsByKey = effectiveSlots().associateBy { it.key }
         binding.tvSlotSummary.text = buildString {
             append("当前配置（中文优先）\n")
-            slotsMap.forEach { (slotKey, componentId) ->
-                val slot = allSlotsByKey[slotKey]
-                val component = componentsById[componentId]
-                val label = slot?.let { ShipFitDisplay.slotLabel(it, effectiveSlots()) } ?: slotKey
-                val name = component?.let { componentDisplayName(it) } ?: componentId
-                append(label).append(" = ").append(name).append('\n')
+            ShipLoadoutRules.installedSummary(currentSlots, slotsMap, componentsById).forEach { row ->
+                append(row.label).append(" = ").append(row.name)
+                if (!row.knownSlot) append("（历史槽位未知，已保留：${row.slotKey}）")
+                when {
+                    !row.available -> append("（当前组件不可用，已保留 ID：${row.componentId}）")
+                    !row.compatible -> append("（与当前槽位不兼容，已保留 ID：${row.componentId}）")
+                }
+                append('\n')
             }
         }.trimEnd()
     }
 
-    private fun effectiveSlots(): List<ShipSlot> {
-        val selected = parseSlots(binding.etSlots.text?.toString().orEmpty())
-        if (selected.isEmpty()) return currentSlots
-        return currentSlots + miningModuleSlots(selected)
-    }
+    private fun effectiveSlots(): List<ShipSlot> = ShipLoadoutRules.effectiveSlots(
+        currentSlots, draft, componentsById,
+    )
 
-    private fun miningModuleSlots(selected: Map<String, String>): List<ShipSlot> {
-        val out = mutableListOf<ShipSlot>()
-        currentSlots.forEach { slot ->
-            val componentId = selected[slot.key] ?: return@forEach
-            val component = componentsById[componentId] ?: return@forEach
-            if (component.type != "mining_laser") return@forEach
-            repeat(miningModuleSlotCount(component.name)) { idx ->
-                out += ShipSlot(
-                    key = "${slot.key}/module_${idx + 1}",
-                    minSize = null,
-                    maxSize = null,
-                    types = listOf("MiningModule"),
-                )
-            }
-        }
-        return out
-    }
-
-    private fun miningModuleSlotCount(name: String): Int {
-        val key = name.lowercase()
-        return when {
-            "arbor mhv" in key -> 0
-            "arbor mh1" in key -> 1
-            "arbor mh2" in key -> 2
-            "helix ii" in key -> 3
-            "helix i" in key -> 2
-            "hofstede-s1" in key -> 1
-            "hofstede-s2" in key -> 2
-            "impact ii" in key -> 3
-            "impact i" in key -> 2
-            "klein-s1" in key -> 0
-            "klein-s2" in key -> 1
-            "lancet mh1" in key -> 1
-            "lancet mh2" in key -> 2
-            "lawson" in key -> 0
-            "pitman" in key -> 2
-            "s0 helix" in key -> 0
-            "s00 hofstede" in key -> 0
-            else -> 0
-        }
-    }
-
-    private fun parseSlots(raw: String): LinkedHashMap<String, String> {
-        val map = linkedMapOf<String, String>()
-        raw.lineSequence().map { it.trim() }.filter { it.isNotBlank() }.forEach { line ->
-            val idx = line.indexOf('=')
-            if (idx <= 0 || idx >= line.length - 1) return@forEach
-            val key = line.substring(0, idx).trim()
-            val value = line.substring(idx + 1).trim()
-            if (key.isNotBlank() && value.isNotBlank()) map[key] = value
-        }
-        return map
-    }
-
-    private fun componentDisplayName(c: FitComponent): String {
-        val zh = c.zhName?.trim().orEmpty()
-        return if (zh.isBlank()) c.name else "$zh (${c.name})"
-    }
-
-    private fun componentSortName(c: FitComponent): String =
-        c.zhName?.trim()?.takeIf { it.isNotBlank() } ?: c.name
+    private fun componentDisplayName(c: FitComponent): String = ShipLoadoutRules.componentDisplayName(c)
 
     private fun toast(msg: String) {
         Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
     }
 
+    private fun track(feature: String) {
+        AnalyticsTracker.get(requireContext()).trackFeatureClick("ship_loadout", feature)
+    }
+
+    override fun onPause() {
+        if (::fitting.isInitialized && _binding != null) {
+            shipPageState?.set("loadout:${fitting.requestedId}", Bundle().apply {
+                putString("category", currentCategory)
+                putString("slot", slotKey)
+                putInt("scrollY", binding.shipLoadoutScroll.scrollY)
+            })
+        }
+        super.onPause()
+    }
+
     override fun onDestroyView() {
+        activeDialog?.dismiss()
+        activeDialog = null
+        busy = false
         super.onDestroyView()
         _binding = null
     }

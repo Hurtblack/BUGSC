@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/hud_ui_sheet_bg"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="44dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="10dp"
+        android:background="@color/sc_line2" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="12dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.18"
+                android:text="SCM // STOCK IN"
+                android:textColor="@color/sc_accent"
+                android:textSize="10sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="录入物品"
+                android:textColor="@color/sc_text"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_stock_in_close"
+            style="@style/CompactActionButton"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:backgroundTint="@android:color/transparent"
+            android:text="关闭"
+            android:textColor="@color/sc_text_mid"
+            app:strokeWidth="0dp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="20dp"
+        android:background="@color/sc_line" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/warehouse_step_badge_bg"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:text="01"
+                    android:textColor="@color/sc_text_mid"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="入库目标"
+                        android:textColor="@color/sc_text"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="选择物品要存放的个人仓库"
+                        android:textColor="@color/sc_text_mid"
+                        android:textSize="12sp" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layout_stock_in_space"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:hint="仓库空间"
+                        app:boxBackgroundColor="@color/sc_bg_deep"
+                        app:boxCornerRadiusBottomEnd="3dp"
+                        app:boxCornerRadiusBottomStart="3dp"
+                        app:boxCornerRadiusTopEnd="3dp"
+                        app:boxCornerRadiusTopStart="3dp"
+                        app:boxStrokeColor="@color/sc_accent"
+                        app:endIconMode="dropdown_menu"
+                        app:startIconDrawable="@drawable/ic_query_inventory"
+                        app:startIconTint="@color/sc_accent">
+
+                        <AutoCompleteTextView
+                            android:id="@+id/input_stock_in_space"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:cursorVisible="false"
+                            android:ellipsize="end"
+                            android:inputType="none"
+                            android:maxLines="1"
+                            android:singleLine="true"
+                            android:textColor="@color/sc_text"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:gravity="top"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/warehouse_step_badge_bg"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:text="02"
+                    android:textColor="@color/sc_text_mid"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="选择物品"
+                        android:textColor="@color/sc_text"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="输入名称并从 SCM 搜索结果中选择"
+                        android:textColor="@color/sc_text_mid"
+                        android:textSize="12sp" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layout_stock_in_item"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:hint="搜索 SCM 物品"
+                        app:boxBackgroundColor="@color/sc_bg_deep"
+                        app:boxCornerRadiusBottomEnd="3dp"
+                        app:boxCornerRadiusBottomStart="3dp"
+                        app:boxCornerRadiusTopEnd="3dp"
+                        app:boxCornerRadiusTopStart="3dp"
+                        app:boxStrokeColor="@color/sc_line2"
+                        app:endIconContentDescription="搜索物品"
+                        app:endIconDrawable="@drawable/ic_query_search"
+                        app:endIconMode="custom"
+                        app:endIconTint="@color/sc_accent">
+
+                        <AutoCompleteTextView
+                            android:id="@+id/input_stock_in_item"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:ellipsize="end"
+                            android:imeOptions="actionSearch"
+                            android:inputType="text"
+                            android:maxLines="1"
+                            android:singleLine="true"
+                            android:textColor="@color/sc_text"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <TextView
+                        android:id="@+id/tv_stock_in_item_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:minHeight="18dp"
+                        android:text="点击搜索图标后选择匹配物品"
+                        android:textColor="@color/sc_text_dim"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:gravity="top"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/warehouse_step_badge_bg"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:text="03"
+                    android:textColor="@color/sc_text_mid"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="数量、品质与属性"
+                        android:textColor="@color/sc_text"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="数量必填；品质、物品属性和备注可选"
+                        android:textColor="@color/sc_text_mid"
+                        android:textSize="12sp" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layout_stock_in_quantity"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:hint="数量"
+                        app:boxBackgroundColor="@color/sc_bg_deep"
+                        app:boxCornerRadiusBottomEnd="3dp"
+                        app:boxCornerRadiusBottomStart="3dp"
+                        app:boxCornerRadiusTopEnd="3dp"
+                        app:boxCornerRadiusTopStart="3dp"
+                        app:boxStrokeColor="@color/sc_line2">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/input_stock_in_quantity"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:inputType="number"
+                            android:maxLines="1"
+                            android:text="1"
+                            android:textColor="@color/sc_text"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layout_stock_in_quality"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:hint="品质（可选，0–1000）"
+                        app:boxBackgroundColor="@color/sc_bg_deep"
+                        app:boxCornerRadiusBottomEnd="3dp"
+                        app:boxCornerRadiusBottomStart="3dp"
+                        app:boxCornerRadiusTopEnd="3dp"
+                        app:boxCornerRadiusTopStart="3dp"
+                        app:boxStrokeColor="@color/sc_line2"
+                        app:helperText="用于矿物、材料等带品质的库存分组"
+                        app:helperTextEnabled="true">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/input_stock_in_quality"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:inputType="number"
+                            android:maxLength="4"
+                            android:maxLines="1"
+                            android:textColor="@color/sc_text"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layout_stock_in_attributes"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:hint="物品属性（可选）"
+                        app:boxBackgroundColor="@color/sc_bg_deep"
+                        app:boxCornerRadiusBottomEnd="3dp"
+                        app:boxCornerRadiusBottomStart="3dp"
+                        app:boxCornerRadiusTopEnd="3dp"
+                        app:boxCornerRadiusTopStart="3dp"
+                        app:boxStrokeColor="@color/sc_line2"
+                        app:counterEnabled="true"
+                        app:counterMaxLength="500"
+                        app:helperText="记录颜色、版本、状态或其他区分信息"
+                        app:helperTextEnabled="true">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/input_stock_in_attributes"
+                            android:layout_width="match_parent"
+                            android:layout_height="88dp"
+                            android:gravity="top|start"
+                            android:inputType="textCapSentences|textMultiLine"
+                            android:maxLength="500"
+                            android:minLines="2"
+                            android:paddingTop="14dp"
+                            android:textColor="@color/sc_text"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layout_stock_in_note"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:hint="备注（可选）"
+                        app:boxBackgroundColor="@color/sc_bg_deep"
+                        app:boxCornerRadiusBottomEnd="3dp"
+                        app:boxCornerRadiusBottomStart="3dp"
+                        app:boxCornerRadiusTopEnd="3dp"
+                        app:boxCornerRadiusTopStart="3dp"
+                        app:boxStrokeColor="@color/sc_line2">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/input_stock_in_note"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:inputType="textCapSentences"
+                            android:maxLines="1"
+                            android:textColor="@color/sc_text"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_stock_in_validation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="46dp"
+                android:layout_marginTop="12dp"
+                android:minHeight="20dp"
+                android:text="提交前请确认仓库、物品和数量"
+                android:textColor="@color/sc_text_dim"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/sc_line" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_stock_in_cancel"
+            style="@style/CompactActionButton"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:backgroundTint="@android:color/transparent"
+            android:minWidth="80dp"
+            android:text="返回"
+            android:textColor="@color/sc_accent"
+            app:strokeWidth="0dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_stock_in_submit"
+            style="@style/CompactActionButton"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/sc_accent"
+            android:text="确认入库"
+            android:textColor="@color/sc_ink"
+            android:textSize="15sp" />
+    </LinearLayout>
+</LinearLayout>
