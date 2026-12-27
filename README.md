@@ -4,7 +4,7 @@
 
 反馈群 QQ：588620092
 
-当前发布版本：**1.1.3**（versionCode 9）
+当前 Android 发布版本为 **1.1.4**（versionCode 10）
 
 ---
 
